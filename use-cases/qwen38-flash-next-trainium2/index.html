@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qwen3.8-Flash-Next on 16 Trainium2 chips, guided by a simulator · VibeSys use case</title>
+  <meta name="description" content="Qwen3.8-Flash-Next packs sparse attention, a 512-expert MoE and an MTP draft layer into one model, and nothing serves it on AWS Trainium2. With the ServingStudio simulator picking one bottleneck per round and VibeSys implementing the fix, a simple 16-chip engine became 3.1× faster in 12 rounds.">
+  <meta property="og:title" content="Qwen3.8-Flash-Next on 16 Trainium2 chips, guided by a simulator · VibeSys use case">
+  <meta property="og:description" content="Qwen3.8-Flash-Next packs sparse attention, a 512-expert MoE and an MTP draft layer into one model, and nothing serves it on AWS Trainium2. With the ServingStudio simulator picking one bottleneck per round and VibeSys implementing the fix, a simple 16-chip engine became 3.1× faster in 12 rounds.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">SyFI blog · VibeSys on Trainium</span>
+      <h1>Qwen3.8-Flash-Next on 16 Trainium2 chips, guided by a simulator</h1>
+      <p class="uc-summary">Qwen3.8-Flash-Next packs sparse attention, a 512-expert MoE and an MTP draft layer into one model, and nothing serves it on AWS Trainium2. With the ServingStudio simulator picking one bottleneck per round and VibeSys implementing the fix, a simple 16-chip engine became 3.1× faster in 12 rounds.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>1,242.9 tok/s</b><span>profile A throughput, from 403.7 tok/s</span></div><div class="uc-hl"><b>+70%</b><span>in one round, by moving MoE routing bookkeeping onto the device</span></div><div class="uc-hl"><b>6%</b><span>median simulator error against 16 real serving runs</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:chat-serving" title="Application: Chat serving">Chat serving</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:mixture-of-experts" title="Model architecture: Mixture of experts">Mixture of experts</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:hybrid-linear-attention" title="Model architecture: Hybrid linear attention">Hybrid linear attention</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:aws-trainium" title="Hardware backend: AWS Trainium">AWS Trainium</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:hardware" title="Specialized for: Hardware">Hardware</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td>Qwen3.8-Flash-Next, BF16, all 48 layers. Gated DeltaNet linear attention interleaved with gated full attention, plus QSA sparse attention with a learned indexer, a 512-expert MoE, hyper-connections, an n-gram embedding table and an MTP draft layer.</td></tr>
+<tr><th scope="row">Hardware</th><td>One <code>trn2.48xlarge</code>: 16 Trainium2 chips, 64 logical NeuronCores</td></tr>
+<tr><th scope="row">Workload</th><td>Profile A (headline): DP8/TP4, MTP with one draft token, a burst of 64 requests of 8,192 input and 1,024 output tokens. Profile B: DP4/TP8, 128 requests arriving over 8 s.</td></tr>
+<tr><th scope="row">Metric</th><td>Profile A output throughput. It varies about ±8% between runs of identical code, because it depends on how many draft tokens the last few requests accept, so most rounds decided on steadier latency metrics (time to first token, time per output token).</td></tr>
+<tr><th scope="row">Baseline</th><td>The starting engine served as a live HTTP service (round 1, 403.7 tok/s). No open-source system serves this model on Trainium2.</td></tr>
+<tr><th scope="row">Correctness check</th><td>Every change had to be bit-identical, or stay within the engine&#x27;s existing BF16 operator tolerance against a CPU FP32 reference, on frozen seam tests. Live behavioral checks ran every round. The seed&#x27;s exact replay test already failed before any change, so full model accuracy is not established.</td></tr>
+<tr><th scope="row">Starting point</th><td>An engine seed written for the simulator work, a sharded TorchNeuron port of the model&#x27;s plain-PyTorch reference with tensor and expert parallelism, attention data parallelism, MTP, a block-table KV cache and <code>nkilib</code> kernels</td></tr>
+<tr><th scope="row">Agents</th><td>Claude Code with Opus 5.5 at effort <code>max</code>, for the outer ServingStudio agent and every VibeSys role</td></tr>
+<tr><th scope="row">Run</th><td>12 rounds (11 retained, 1 rejected) in 18 VibeSys runs over about four days, roughly $800 in API usage (about $300 in VibeSys runs, the rest in the ServingStudio agent). A 13th round was stopped before its official measurement.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p><strong>Nothing serves this model on Trainium.</strong> vLLM Neuron&#39;s recipes do not cover Qwen3.8, and engines written for GPUs do not port: Trainium&#39;s compiler needs static shapes, decides memory layouts itself, and runs NKI kernels rather than CUDA.</p>
+<p><strong>Every mechanism needs its own handling.</strong> Flash-Next combines DeltaNet recurrent state, QSA sparse attention with a learned indexer, 512 routed experts, hyper-connections, an n-gram embedding table and an MTP draft layer. Each one brings its own state, routing or kernels.</p>
+<p><strong>Experiments at this scale are slow.</strong> With a 48-layer MoE across 16 chips, warming up a single new kernel can take close to an hour. Running many experiments directly on the hardware is extremely time-consuming. So we first added the model to ServingStudio, a simulator for LLM serving systems: they profiled the seed engine&#39;s operators on Trainium2, modeled the architecture and its Trainium2 knobs (parallelism, MoE dispatch, shape buckets, MTP), and aligned the simulator to a median error of 6% over 16 serving runs.</p>
+<h2 id="result">Result</h2>
+<div class="hc" data-chart="trn2-flashnext"><img src="/blog/2026-11-04-vibesys-trainium/img/flashnext-trajectory.png" alt="Profile A throughput of the Qwen3.8-Flash-Next engine across 12 rounds, rising from 404 to about 1,243 tokens per second."></div>
+
+<p class="caption">Profile A output throughput in each round's official measurement on one trn2.48xlarge. Profile A varies about ±8% between runs of identical code. Hover to scrub.</p>
+
+<p>Profile A throughput rose from <strong>403.7 to 1,242.9 tok/s (3.1×)</strong> in the official round-12 measurement, and two later re-measurements of the final engine gave 1,245.1 and 1,246.6 tok/s. On profile B, time per output token fell from about 314 ms to 33.3 ms, and time to first token is now 1.99 s at the median.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<p>Each round was one Tick, Tock, Probe cycle. In the <strong>Tick</strong>, the ServingStudio agent profiled the current engine, explored what-ifs in the simulator, sometimes ran a quick test on the hardware, and wrote a frozen handoff: one change, why it should help, which files may change, which tests must pass, and which measurement decides. In the <strong>Tock</strong>, a fresh VibeSys run implemented it. In the <strong>Probe</strong>, a protected evaluator measured the candidate against matched runs of the unchanged engine and the agent kept or rejected it by the frozen rule.</p>
+<ol>
+<li><strong>Run only the active prefill MoE expert blocks (round 2, +19%).</strong> The simulator predicted 479.0 tok/s; the hardware measured 478.8.</li>
+<li><strong>Move MoE routing bookkeeping onto the device (round 3, +70%).</strong> The Tick showed that preparing the routing → block mapping took 16.1 of the 18.1 ms of routed-expert time on the slowest rank. Doing it on the device with <code>nkilib</code> kernels kept outputs bit-identical.</li>
+<li><strong>Restructure decode MoE (rounds 4–6).</strong> Decode MoE as expert-layout einsums cut time per output token by 20%. Scatter-free decode affinities then failed a bit-identical gate (20 of 28 cases matched) and were rejected; the same change passed under the tolerance gate and cut another 6%.</li>
+<li><strong>Exact masked-dense QSA prefill (rounds 7–8).</strong> Computing the sparse prefill attention as exact masked-dense attention, then with a scatter-free selection mask and query chunking, cut profile A time to first token by 15% and then 6%.</li>
+<li><strong>Balance and trim prefill work (rounds 9–11).</strong> A balanced static expert placement evened out MoE prefill across ranks (−8% time to first token). Idle data-parallel groups stopped getting routed-expert work (−16% on profile B). A padding choice had run the final prefill chunks at a 16k context bucket; sizing the bucket from the chunk&#39;s real end gave −5%.</li>
+<li><strong>Decode MoE over the active local experts (round 12).</strong> An NKI kernel for small decode batches cut profile B time per output token by 12%.</li>
+</ol>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Simulate before spending hardware hours.</strong> Predictions were often close: 479.0 vs. 478.8 tok/s in round 2, and a −5.6% vs. −5.2% time-to-first-token change in round 11.</li>
+<li><strong>The simulator has blind spots, and quick tests cover them.</strong> It did not model the round-11 padding choice; a short hardware test found it.</li>
+<li><strong>Pick the deciding metric by its noise.</strong> Profile A throughput swings about ±8% with MTP acceptance on a few tail requests, so most handoffs decided on latency metrics that are stable within about 2%.</li>
+<li><strong>The gate is a choice.</strong> The same decode change was rejected under a bit-identical gate and kept under a BF16 tolerance gate. Writing the gate into the frozen handoff makes that choice explicit before any code is written.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://github.com/vibesys-playground/qwen3.8-trainium2-vibesys/tree/main/qwen3.8-flash-next">Code, per-round handoffs, decisions and agent logs</a> (public)</li>
+<li><a href="https://github.com/SyFI-ServingStudio/ServingStudio">ServingStudio</a> (public), and the <a href="https://github.com/SyFI-ServingStudio/ServingStudioSim/pull/107">simulator PR adding Flash-Next on Trainium2</a> (public)</li>
+<li><a href="/blog/2026-11-04-vibesys-trainium/">Blog post: VibeSys on Trainium</a>, the story of both Trainium2 experiments</li>
+<li><a href="https://syfi.cs.washington.edu/blog/2026-09-24-introducing-servingstudio">Introducing ServingStudio</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/qwen38-27b-trainium2/"><span>← Previous</span>Qwen3.8-27B from scratch on one AWS Trainium2 chip</a><a class="uc-next" href="/use-cases/qwen3-tts-trainium2/"><span>Next →</span>Streaming Qwen3-TTS on one AWS Trainium2 chip</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/trajectories.js" defer></script>
+<script src="/assets/charts.js" defer></script>
+</body>
+</html>

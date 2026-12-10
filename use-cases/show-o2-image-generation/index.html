@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image generation with Show-o2 on a MacBook and an H100 · VibeSys use case</title>
+  <meta name="description" content="Show-o2 mixes an autoregressive language model with a diffusion head, and no serving stack supports it. Agents built one for two targets. On a MacBook it ran 6.27× faster than PyTorch-MPS, within about 7% of the hardware&#x27;s floor; on an H100 it cut p50 latency by 21.4%.">
+  <meta property="og:title" content="Image generation with Show-o2 on a MacBook and an H100 · VibeSys use case">
+  <meta property="og:description" content="Show-o2 mixes an autoregressive language model with a diffusion head, and no serving stack supports it. Agents built one for two targets. On a MacBook it ran 6.27× faster than PyTorch-MPS, within about 7% of the hardware&#x27;s floor; on an H100 it cut p50 latency by 21.4%.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeServe paper · Scenario G</span>
+      <h1>Image generation with Show-o2 on a MacBook and an H100</h1>
+      <p class="uc-summary">Show-o2 mixes an autoregressive language model with a diffusion head, and no serving stack supports it. Agents built one for two targets. On a MacBook it ran 6.27× faster than PyTorch-MPS, within about 7% of the hardware&#x27;s floor; on an H100 it cut p50 latency by 21.4%.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>6.27×</b><span>on a MacBook (15.54 s), within ~7% of a 14.5 s floor</span></div><div class="uc-hl"><b>−21.4%</b><span>p50 latency on an H100 (873 → 687 ms)</span></div><div class="uc-hl"><b>14.0 h</b><span>for both targets</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:image-generation" title="Application: Image generation">Image generation</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:image" title="Modality: Image">Image</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:unified-autoregressive-diffusion" title="Model architecture: Unified autoregressive + diffusion">Unified autoregressive + diffusion</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:apple-silicon-mlx" title="Hardware backend: Apple Silicon (MLX)">Apple Silicon (MLX)</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:hardware" title="Specialized for: Hardware">Hardware</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td><a href="https://huggingface.co/showlab/show-o2-1.5B-HQ">Show-o2 1.5B-HQ</a>, a Qwen2.5-1.5B autoregressive body plus a 10-block diffusion head with SigLIP-based image conditioning</td></tr>
+<tr><th scope="row">Hardware</th><td>MacBook Pro (Apple M3 Pro, 36 GB, macOS 26.5), and 1× NVIDIA H100</td></tr>
+<tr><th scope="row">Workload</th><td>Text-to-image at 432×432 with 20 sampler steps, fixed prompt and seed</td></tr>
+<tr><th scope="row">Metric</th><td>MacBook, single-stream warm latency. H100, single-request p50 latency, with client and server in one container over loopback exchanging raw frames, so the number is serving latency rather than network cost.</td></tr>
+<tr><th scope="row">Baseline</th><td>The Show-o2 PyTorch reference implementation (on MPS for the MacBook; wrapped as a server on the H100)</td></tr>
+<tr><th scope="row">Correctness check</th><td>Each image must match the baseline&#x27;s size and reach MAE ≤ 2, PSNR ≥ 35 dB and local luminance SSIM ≥ 0.98 at a fixed prompt, seed, step count and guidance scale</td></tr>
+<tr><th scope="row">Starting point</th><td>Empty repository (a second H100 run started from vLLM-Omni v0.24.1)</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI</td></tr>
+<tr><th scope="row">Run</th><td>14.0 h for both targets. 70 Orchestrator, 53 Implementer, 51 Judge and 34 Performance Evaluator calls.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Each generation step in Show-o2 is part autoregressive decode (the text body, with a prefix KV cache) and part denoising step (the diffusion head, with classifier-free guidance over a conditional and an unconditional branch). That control flow is neither a decoder-only LLM nor a diffusion model. vLLM has no diffusion path, vLLM-Omni does not include this model, and the reference is research-grade PyTorch. Adding Show-o2 to a generic stack would be model-specific work competing with every other model the stack supports. A bespoke system can be wired around exactly this loop.</p>
+<p>We allowed approximate outputs, since bitwise matching would rule out quantization, kernel swaps and step skipping. The image-quality gate above decided what counted as correct on both targets.</p>
+<h2 id="result">Result</h2>
+<figure>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+<img src="/blog/2026-05-12-introducing-vibeserve/img/exp/show_o2_mbp.png" alt="Speedup over PyTorch-MPS per iteration on a MacBook, reaching 6.27× against a 6.7× ceiling.">
+<img src="/blog/2026-05-12-introducing-vibeserve/img/exp/show_o2_h100.png" alt="p50 latency per iteration on an H100, falling from 873 ms to 687 ms.">
+</div>
+<figcaption>Left: speedup over PyTorch-MPS on the MacBook; the dotted line is the fp16 kernel-peak ceiling (6.7×). Right: p50 latency on the H100 (lower is better).</figcaption>
+</figure>
+
+<p>On the <strong>MacBook</strong>, latency reached <strong>15.54 s, 6.27×</strong> faster than PyTorch-MPS and within about 7% of a 14.5 s floor, computed by replacing every per-step component with its fp16 kernel-perfect time. On the <strong>H100</strong>, p50 latency fell from <strong>873 ms to 687 ms (21.4%)</strong> over 20 iterations.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<p><strong>MacBook</strong></p>
+<ol>
+<li><strong>Port to MLX (2.4×).</strong> The agents rewrote the Qwen2.5-1.5B body and the diffusion head in MLX, and removed a redundant SigLIP pass over the noisy latents on every step.</li>
+<li><strong>Cache across steps (3.5×).</strong> Prefix KV caches on the body and the head, plus trimming prefill to the active image span. The body then ran at about 92% of the fp16 compute peak.</li>
+<li><strong>CFG stride (6.27×).</strong> Run the unconditional guidance branch on only one of every 16 steps and reuse its cached output on the rest.</li>
+</ol>
+<p><strong>H100</strong></p>
+<p>Gains came early: CUDA-graph replay and prewarming, trimming inactive diffusion tokens, restricting AdaLN to the active image span, and trimming the Qwen tail. Later rounds mostly mapped the limits.</p>
+<h2 id="what-didnt-work">What didn&#39;t work</h2>
+<ul>
+<li><strong>Quantizing the body.</strong> It is compute-bound, so weight quantization made it slower. Only the bandwidth-bound head kept a quantized path.</li>
+<li><strong>Aggressive trimming and naive batching</strong> on the H100 failed the image-quality gate.</li>
+<li><strong>FlashAttention-2, GQA, <code>torch.compile</code> and fp16</strong> changed outputs or produced NaNs.</li>
+<li><strong>Reusing the Qwen prefix</strong> gave nothing: the text prefix is tiny next to the 730-token image span.</li>
+</ul>
+<h2 id="starting-from-vllm-omni-instead">Starting from vLLM-Omni instead</h2>
+<p>A second H100 run started from vLLM-Omni v0.24.1. The agents built the serving layer around it (FastAPI endpoints, VAE integration) but implemented Show-o2&#39;s forward pass outside its abstractions, projecting only the 4,380 active image tokens instead of the full 6,144-token sequence. At 4 diffusion steps, p50 latency went from 509.6 ms to 324.8 ms over 13 rounds; the active-span path was the biggest single gain, and tuning response serialization shaved off about 104 ms more.</p>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Know where the floor is.</strong> A physics-style floor (14.5 s) told us the MacBook result was within 7% of what the hardware allows.</li>
+<li><strong>Quantize by bottleneck, not by habit.</strong> The same quantization helped the bandwidth-bound head and hurt the compute-bound body.</li>
+<li><strong>A quality gate makes approximate optimizations safe.</strong> CFG striding and span trimming change the computation; the image-quality checker decided which changes stayed.</li>
+<li><strong>Same model, different winning moves.</strong> On the MacBook the big wins were porting and cross-step reuse; on the H100 they were graph capture and trimming.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://arxiv.org/abs/2605.06068">Paper</a>, §4.2 (Scenario G) and Appendices A and B</li>
+<li><a href="/blog/2026-05-12-introducing-vibeserve/">VibeServe introduction post</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+<li>The generated systems for this scenario are not public yet.</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/json-decoding-macbook/"><span>← Previous</span>Constrained JSON decoding on a MacBook</a><a class="uc-next" href="/use-cases/megakernels-b300-mi350x-trn2/"><span>Next →</span>Single-launch megakernels for six workloads on three chips</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

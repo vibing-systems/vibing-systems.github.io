@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeSys Builds a Qwen3.5-397B Engine on MI300A, 2.3× Tuned SGLang · VibeSys</title>
+  <meta name="description" content="VibeSys&#x27;s agents built a serving engine from scratch for Qwen3.5-397B-A17B on four AMD MI300As, taking it from 12.8 to 2,242 tok/s, 2.33× the goodput of an SGLang that we first had to port and tune.">
+  <link rel="canonical" href="https://syfi.cs.washington.edu/blog/2026-10-08-qwen35-mi300a/">
+  <meta property="og:title" content="VibeSys Builds a Qwen3.5-397B Engine on MI300A, 2.3× Tuned SGLang">
+  <meta property="og:description" content="VibeSys&#x27;s agents built a serving engine from scratch for Qwen3.5-397B-A17B on four AMD MI300As, taking it from 12.8 to 2,242 tok/s, 2.33× the goodput of an SGLang that we first had to port and tune.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="false">Use cases</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap">
+    <header class="post-head">
+      <a class="back" href="/blog/">← All posts</a>
+      <div class="post-tags"><span class="tag">research</span><span class="tag">inference</span><span class="tag">agents</span></div>
+      <h1>VibeSys Builds a Qwen3.5-397B Engine on MI300A, 2.3× Tuned SGLang</h1>
+      <p class="post-byline"><time datetime="2026-10-08">Oct 8, 2026</time> · Vic Shihang Li, Keisuke Kamahori, Simon Peter, Baris Kasikci</p>
+      <p class="crosspost">Cross-posted from the <a href="https://syfi.cs.washington.edu/blog/2026-10-08-qwen35-mi300a/">SyFI Lab blog</a>. Charts on this page are interactive: hover to scrub, or press Replay.</p>
+    </header>
+    <div class="prose">
+<p><strong>TL;DR:</strong> We used <a href="https://github.com/uw-syfi/vibesys">VibeSys</a>, our multi-agent system for designing systems, to build a serving engine for Qwen3.5-397B-A17B, a hybrid mixture-of-experts model, on four AMD MI300As. No human wrote engine code. In 105 hours, the agents took a baseline PyTorch engine from 12.8 to 2,242 tok/s of goodput (throughput of responses that meet the latency SLO) on a multi-turn chat workload, 2.33× SGLang on the same hardware. Stock SGLang does not run this model on MI300A, so we first used VibeSys to port and tune it.</p>
+<div class="hc" data-chart="mi300a"><img src="img/trajectory.png" alt="Goodput of the agent-built engine across rounds."></div>
+
+<p class="caption"><em><strong>Figure 1.</strong> Best goodput so far (blue) across optimization rounds on 4× MI300A. Gray dots are individual measured runs, including regressions and rejected candidates. The dashed line is tuned SGLang (961 tok/s).</em></p>
+<p>The <a href="https://arxiv.org/abs/2605.06068">VibeServe paper</a> argues that coding agents make per-deployment specialization of serving engines affordable, mostly with small models on one GPU. This deployment tests the claim at scale. Over 105 hours,
+our agents iteratively built model, hardware, and workload aware optimizations,
+resulting in a bespoke serving engine that reaches 2.33x SGLang in goodput.</p>
+<h2 id="the-target">The target</h2>
+<p><strong>Model.</strong> <a href="https://huggingface.co/amd/Qwen3.5-397B-A17B-MXFP4">Qwen3.5-397B-A17B</a> activates about 17B of its 397B parameters per token, across 512 routed experts with MXFP4 weights. Of its 60 layers, 15 use full attention with a KV cache and 45 are Gated DeltaNet layers, a form of linear attention with a fixed-size recurrent state updated in place.</p>
+<p><strong>Hardware.</strong> Each MI300A puts 24 CPU cores and GPU compute on one package with a shared 128 GB pool of HBM3, so weights, GPU caches, the OS page cache and host processes all compete for the same memory. Four of them give the node 512 GB.</p>
+<p><strong>Workload.</strong> A deterministic multi-turn chat benchmark ramps from 1 to 192 concurrent sessions. Each session has 3–6 turns of 80–300 generated tokens, with 1–8 s of think time, and each turn resends the full conversation. A run fails if any response is dropped, empty or truncated. The SLO is p95 time per output token (TPOT) ≤ 250 ms and p95 time to first token (TTFT) ≤ 10 s. We report each system&#39;s peak goodput over the ramp.</p>
+<h2 id="how-vibesys-ran">How VibeSys ran</h2>
+<p>We drive the optimizations with <a href="https://github.com/uw-syfi/vibesys">VibeSys</a>, 
+a multi-agent framework for building systems created from the VibeServe prototype.</p>
+<p>The agents received the model weights, the Hugging Face Transformers reference implementation, the benchmark, and a natural-language description of the hardware and the deliverable, an HTTP server. The implementation agents were allowed to use PyTorch, Triton and individual kernels from AMD&#39;s AITER library, but no serving code from SGLang, vLLM or TensorRT-LLM. A review agent checked each change against this rule. As a result, the agents wrote the scheduler, caches, parallelism, graph capture and several kernels themselves.</p>
+<p>An orchestrator agent proposes optimization hypotheses and dispatches each to an implementation agent, which calls benchmarking and profiling agents. VibeSys ties every result to a commit, so the orchestrator sees the trajectory across hypotheses. Each round integrates the accepted hypotheses. Independent hypotheses run in parallel: the 105-hour run used 392.8 hours of agent time. Every agent was Claude Code with Opus 5.</p>
+<p>A hypothesis is accepted if it improves goodput on a 20% held-out set and passes the correctness checks: at least 1,074 of 1,088 teacher-forced top-1 tokens must match the reference, and 5 of 5 greedy reference completions must be reproduced. Nodes varied by about ±10%, more than most single optimizations, so acceptance also required at least two same-node pairs, with control and candidate run back to back on one node.</p>
+<h2 id="the-baseline-using-vibesys-to-port-and-tune-sglang">The baseline: using VibeSys to port and tune SGLang</h2>
+<p>SGLang v0.5.18 does not serve this model on MI300A, for three reasons:</p>
+<ul>
+<li><strong>No MoE kernel.</strong> Every MXFP4 kernel in the AITER version SGLang pins is restricted to gfx950 (MI350-class), so on the MI300A&#39;s gfx942 the server aborts during warmup. The generic Triton fallback has no tuned configuration for 512 experts on this GPU and reaches 1–3% of HBM bandwidth.</li>
+<li><strong>Memory sizing.</strong> SGLang sizes its KV and recurrent-state pools from the free memory it observes after loading weights. On shared memory, loading through the page cache leaves the four ranks with uneven free memory, so boots fail with out-of-memory errors, a negative state budget, or a stalled node.</li>
+<li><strong>Boot time.</strong> Loading weights takes about 60 minutes. AITER then compiles an attention kernel on the first request (about 105 s), and SGLang&#39;s 20 s health check kills the server during the compile.</li>
+</ul>
+<p>VibeSys supports optimizing well-optimized serving engines like SGLang and vLLM, in addition to starting from the Hugging Face implementation. To make this model run on MI300A, we first use VibeSys to port SGLang. Agents wrote a fused HIP MoE kernel that dequantizes MXFP4 weights in registers, pinned the KV pool size, replaced memory-mapped loading with bounded reads of pre-sharded per-rank weights (load time fell to about 1 minute), and shipped a prebuilt AITER kernel cache.</p>
+<p>VibeSys agents then tuned the running server. At 48 concurrent sessions, the largest wins were speculative decoding with the model&#39;s built-in multi-token-prediction (MTP) head and 4 draft tokens (median TPOT 70.9 → 38.3 ms) and GEMM tuning tables for every captured decode shape (38.1 → 22.9 ms). Smaller wins came from three MoE kernel refinements, padded and tuned prefill GEMMs, and disabling overlap scheduling. Tuning raised goodput by 42%, to 961 tok/s at 48 sessions. In total, the agents added about 3,500 lines to SGLang, about 1,900 of them for the MoE kernel, a small-batch GEMM kernel and their wrappers.</p>
+<h2 id="results">Results</h2>
+<p>The agent-built engine reaches 2,242 tok/s at 96 concurrent sessions. This is 2.33× the peak throughput of the SGLang baseline ported and tuned by VibeSys. Both engines use MTP. Tuned SGLang peaks at 48 sessions. In a same-node run at 96 sessions, its p95 TTFT reached 15.5 s.</p>
+<p>The agent-built engine has about 19,400 lines of code (excluding comments and tests), including 520 lines of HIP. Unlike the SGLang changes, it includes its own scheduler, caches, parallelism and MTP.</p>
+<p>The agents optimized peak goodput, which rewards throughput at high load and leaves low-load latency unoptimized. At low concurrency, tuned SGLang is still faster, and at 16 sessions MTP raises the engine&#39;s later-turn p95 TTFT by 11–15%. An objective that includes low-load latency, such as turn-2+ TTFT, would direct optimization there.</p>
+<h2 id="where-the-speedup-came-from">Where the speedup came from</h2>
+<p>The trajectory in Figure 1 has four phases. Gains in the last phase are measured against the previous build on the same node.</p>
+<h3 id="prefix-caching-128-556-toks">Prefix caching (12.8 → 55.6 tok/s)</h3>
+<p>The first engine prefilled the full conversation on every turn, and serialized prefill starved decode. A DeltaNet layer can resume only from a saved snapshot of its recurrent state, so the agents built a prefix cache that saves both attention KV and DeltaNet snapshots. It gave 4.3×.</p>
+<h3 id="kernels-and-graph-capture-556-659-toks">Kernels and graph capture (55.6 → 659 tok/s)</h3>
+<p>Each decode step launched many small kernels, and the GPU waited on the CPU. The agents captured decode, prefill and mixed decode-plus-prefill steps as HIP graphs, one launch per step. They also wrote a fused MXFP4 MoE kernel, chunked DeltaNet prefill and split-K decode attention, and added an overlap scheduler that plans the next step on the CPU while the GPU runs the current one. This phase gave the largest gain, 11.9×.</p>
+<h3 id="communication-and-concurrency-659-1055-toks">Communication and concurrency (659 → 1,055 tok/s)</h3>
+<p>Splitting the model across four ranks costs two collectives per layer, about 120 per decode step. The agents replaced the stock all-reduce with a one-shot version fused with the residual add and RMSNorm. Larger decode graphs, up to batch 128, let the engine run 96 concurrent sessions, where it passed SGLang&#39;s 961 tok/s.</p>
+<h3 id="prefill-caching-and-speculation-1055-2242-toks">Prefill, caching and speculation (1,055 → 2,242 tok/s)</h3>
+<p><strong>Snapshot eviction (+27%).</strong> Each DeltaNet snapshot costs about 47 MiB, so the prefix cache holds far fewer conversations than it would for an attention-only model. The cache is a tree of past conversations, and it stored a snapshot at every branch point. Once a later turn extends a conversation past a branch point, no request resumes from that snapshot. These stale snapshots filled the shared memory budget, so the cache evicted active conversations, whose next turns then recomputed the full history. Evicting stale interior snapshots first, while keeping the snapshot at the end of each active conversation, cut prefilled tokens by about 40%.</p>
+<p><strong>MTP speculative decoding (+16–20%).</strong> The main model verifies the MTP head&#39;s drafted tokens in one pass. With DeltaNet layers, verification must run the recurrence and causal convolution over the drafts and roll back the recurrent state on rejection, all under graph capture. The agents first closed MTP as noncompetitive because the captured version hit an illegal memory access on its first replay. A later round found the cause: the graph referenced tensors owned only by a Python closure, which were freed after capture. With 2 draft tokens, each sequence emits 2.68 tokens per verify step, and 84% of drafts are accepted.</p>
+<p><strong>Cheaper prefill and collectives.</strong> Accumulating waiting prefills into chunks of up to 1,536 tokens gave +9.3%, packing prefill sequences without padding +5.6%, and 32-row tiles in the MoE kernel +4.8%. Restructuring the all-reduce as reduce-scatter, RMSNorm and all-gather gave +8–9%.</p>
+<h3 id="what-did-not-help">What did not help</h3>
+<p>A BF16 cache of frequently used experts covered 80–86% of expert assignments but ran 5–7× slower than the MXFP4 kernel and used up to 20 GiB per rank. A custom dense GEMM in place of tuned hipBLASLt, a persistent MoE kernel, and parallel routing preparation were each neutral or slower. The agents discarded all four.</p>
+<p>VibeSys is available at <a href="https://github.com/uw-syfi/vibesys">github.com/uw-syfi/vibesys</a>, and the <a href="https://arxiv.org/abs/2605.06068">paper</a> describes the full design. The <a href="https://github.com/vibesys-playground/qwen3.5-397b-mi300a-bespoke-vibesys-20260920">agent-built engine</a> and the <a href="https://github.com/vibesys-playground/qwen3.5-397b-mi300a-sglang-vibesys-20260920">tuned SGLang</a> are public.</p>
+
+
+    </div>
+    <p class="crosspost end">Originally published on the <a href="https://syfi.cs.washington.edu/blog/2026-10-08-qwen35-mi300a/">SyFI Lab blog</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/trajectories.js" defer></script>
+<script src="/assets/charts.js" defer></script>
+</body>
+</html>

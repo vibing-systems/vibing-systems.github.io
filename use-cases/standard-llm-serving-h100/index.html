@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standard LLM serving on an H100 · VibeSys use case</title>
+  <meta name="description" content="Can a generated serving system keep up with vLLM and SGLang where they are strongest? On Llama-3.1-8B-Instruct on one H100, it matched vLLM and passed SGLang by 5% on throughput.">
+  <meta property="og:title" content="Standard LLM serving on an H100 · VibeSys use case">
+  <meta property="og:description" content="Can a generated serving system keep up with vLLM and SGLang where they are strongest? On Llama-3.1-8B-Instruct on one H100, it matched vLLM and passed SGLang by 5% on throughput.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeServe paper · Scenario A</span>
+      <h1>Standard LLM serving on an H100</h1>
+      <p class="uc-summary">Can a generated serving system keep up with vLLM and SGLang where they are strongest? On Llama-3.1-8B-Instruct on one H100, it matched vLLM and passed SGLang by 5% on throughput.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>≈10k tok/s</b><span>peak throughput, at parity with vLLM</span></div><div class="uc-hl"><b>+5%</b><span>throughput over SGLang (TTFT +3%)</span></div><div class="uc-hl"><b>60</b><span>iterations in 25.0 hours</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:chat-serving" title="Application: Chat serving">Chat serving</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:dense-transformer" title="Model architecture: Dense transformer">Dense transformer</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:mainstream-baseline" title="Specialized for: Mainstream baseline">Mainstream baseline</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td>Llama-3.1-8B-Instruct (dense, grouped-query attention, 32 query heads sharing 8 KV heads)</td></tr>
+<tr><th scope="row">Hardware</th><td>1× NVIDIA H100</td></tr>
+<tr><th scope="row">Workload</th><td>Open-loop Poisson arrivals at 8, 32, 64 and 128 req/s, 60 s per rate, seed 42. Prompts sampled from a fixed pool, <code>max_tokens=128</code>, temperature 0.</td></tr>
+<tr><th scope="row">Metric</th><td>Token throughput, mean TTFT and mean TPOT, relative to vLLM</td></tr>
+<tr><th scope="row">Baselines</th><td>vLLM with <code>--gpu-memory-utilization 0.95 --max-model-len 8192 --max-num-seqs 256 --max-num-batched-tokens 16384 --performance-mode throughput --optimization-level 2 --async-scheduling</code>, and SGLang</td></tr>
+<tr><th scope="row">Correctness check</th><td>Greedy outputs compared with the Hugging Face Transformers reference</td></tr>
+<tr><th scope="row">Starting point</th><td>Empty repository</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI for the Implementer, Accuracy Judge and Performance Evaluator</td></tr>
+<tr><th scope="row">Run</th><td>60 iterations, 25.0 h. 120 Orchestrator, 90 Implementer, 90 Judge and 60 Performance Evaluator calls.</td></tr>
+</table></div>
+<h2 id="why-run-this-at-all">Why run this at all</h2>
+<p>Dense decoder-only inference on a data-center GPU is the design center of every modern serving stack. The standard toolkit is well known: paged KV cache, continuous batching, CUDA graphs, FlashAttention and FlashInfer kernels, and operator fusion. If per-deployment specialization paid a tax, it would show up here first. This scenario asks whether a system built by agents from an empty repository can reach the same place.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-05-12-introducing-vibeserve/img/exp/llama_8b_h100.png" alt="Throughput, TTFT and TPOT relative to vLLM over 60 iterations, one line per request rate."></p>
+<p class="caption">Throughput, TTFT and TPOT relative to vLLM over 60 iterations. Each line is one request rate (8, 32, 64 and 128 req/s). 1.0 is parity, higher is better.</p>
+
+<p>The generated system reached <strong>parity with vLLM</strong> on token throughput and TPOT at all four request rates, and landed within 5% on TTFT. It <strong>beat SGLang by 5% on throughput and 3% on TTFT</strong>. Peak throughput was about 10k tok/s.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ul>
+<li><strong>Throughput first.</strong> The loop went after throughput and reached vLLM parity around iteration 30, with latency roughly flat over that stretch.</li>
+<li><strong>Then latency.</strong> From iteration 30 to 60 it shifted to TTFT and TPOT, which improved sharply.</li>
+<li><strong>Harder load as it went.</strong> It moved to the next request rate only after the current one plateaued, ending at 128 req/s.</li>
+</ul>
+<h2 id="what-the-ablations-showed">What the ablations showed</h2>
+<p>We used this scenario to test which parts of the pipeline matter, with Codex GPT-5.5 Medium. None of the reduced versions came close.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Peak tok/s</th>
+<th>Budget</th>
+<th>What went wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single agent (one context does everything)</td>
+<td>617</td>
+<td>35 h</td>
+<td>Skipped its own accuracy and benchmark gates; stuck in local tweaks</td>
+</tr>
+<tr>
+<td>No skills library</td>
+<td>1,100</td>
+<td>~35 rounds, 2 days</td>
+<td>Rediscovered the easy techniques, then only tuned parameters</td>
+</tr>
+<tr>
+<td>Outer loop replaced by OpenEvolve</td>
+<td>537</td>
+<td>30 rounds, 1 day</td>
+<td>Evolves one marked code region; does not scale past ~1k lines</td>
+</tr>
+<tr>
+<td>Full VibeServe</td>
+<td>≈10k (parity)</td>
+<td>60 rounds, 25.0 h</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Specialization does not have to cost performance.</strong> Even where generic stacks are most tuned, a bespoke engine reached them.</li>
+<li><strong>Keep the judge separate.</strong> A single agent that both writes and checks code quietly skips its own gates. A fresh-context Accuracy Judge does not.</li>
+<li><strong>Skills point the search.</strong> Without the skills library the agents found what the codebase suggested and then stalled, short of the larger architectural changes that close the gap.</li>
+<li><strong>Long-horizon planning beats evolving a snippet.</strong> An issue tracker with long-term memory carried the run across 60 rounds; population search over a marked region did not.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://arxiv.org/abs/2605.06068">Paper</a>, §4.2 (Scenario A), §4.3 and Appendix B (ablations)</li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a>, the framework that ran this study</li>
+<li>The generated engine for this scenario is not public yet.</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-next" href="/use-cases/moe-serving-mi300a/"><span>Next →</span>Distributed MoE serving on AMD MI300A</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

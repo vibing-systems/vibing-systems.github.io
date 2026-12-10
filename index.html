@@ -3,32 +3,478 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>We Vibe Systems</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0d1117;
-      color: #e6edf3;
-      text-align: center;
-    }
-    h1 {
-      font-size: 3rem;
-      margin: 0 0 0.5rem;
-    }
-    p {
-      font-size: 1.25rem;
-      color: #8b949e;
-    }
-  </style>
+  <title>VibeSys · AI agents that build bespoke systems</title>
+  <meta name="description" content="VibeSys is an agentic framework from the UW SyFI Lab that generates bespoke systems from application requirements, workload characteristics, and the underlying hardware.">
+  <meta property="og:title" content="VibeSys: AI agents that build bespoke systems">
+  <meta property="og:description" content="Give agents your requirements, workload, and hardware. Get back a purpose-built system, measured and independently judged.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <h1>We Vibe Systems</h1>
-  <p>This website is under construction.</p>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#what">Overview</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#try">Try it</a>
+      <a href="use-cases/">Use cases</a>
+      <a href="blog/">Blog</a>
+      <a href="#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <span class="eyebrow">UW SyFI Lab · Open source</span>
+      <h1>Can AI agents build <em>bespoke</em> systems?</h1>
+      <p class="lede">VibeSys is an agentic framework that generates a purpose-built system from your application requirements, workload, and hardware, then keeps optimizing it with measurements and independent review.</p>
+      <div class="btns">
+        <a class="btn primary" href="#try">Try it in Claude Code
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn" href="https://arxiv.org/abs/2605.06068">Read the paper</a>
+        <a class="btn" href="https://docs.vibing.systems/">Documentation</a>
+      </div>
+    </div>
+
+    <!-- Inputs → lead agent + subagents timeline → bespoke system. Cases rotate and the timeline plays (see assets/main.js). -->
+    <div class="loop orch-loop" aria-label="How VibeSys turns your inputs into a bespoke system">
+      <div class="loop-col inputs">
+        <span class="eyebrow">You provide</span>
+        <div class="in-card"><div class="k">Starting point</div><div class="v fade" data-field="system">Qwen3.5-397B-A17B, from a PyTorch baseline</div></div>
+        <div class="in-card"><div class="k">Workload &amp; checks</div><div class="v fade" data-field="workload">Multi-turn chat under a latency SLO</div></div>
+        <div class="in-card"><div class="k">Hardware</div><div class="v fade" data-field="hw">4× AMD MI300A</div></div>
+        <span class="in-note">Start from an existing codebase or from scratch.</span>
+      </div>
+
+      <figure class="orch">
+        <div class="orch-head">
+          <span class="eyebrow">A lead agent runs a team of subagents</span>
+          <span class="orch-note">Illustrative schedule</span>
+        </div>
+        <div class="orch-cmd" aria-hidden="true"><span class="k">You run</span><code><span class="p">&gt;</span> /vibesys:optimize <span id="orch-cmd-text"></span><i class="caret"></i></code></div>
+        <div class="orch-scroll">
+          <svg id="orch" role="img" aria-labelledby="orch-title orch-desc">
+            <title id="orch-title">A lead agent orchestrating subagents over one optimization campaign</title>
+            <desc id="orch-desc">The lead never edits code. A worker builds a first version and a profiler maps where its time goes. The lead assigns one phase to each of several workers, a combiner glues the accepted parts, and a judge reviews them before the lead promotes the result. Each promotion shortens the system's phases. Then the next round starts from the new best.</desc>
+          </svg>
+        </div>
+        <div class="orch-legend" aria-hidden="true">
+          <span><i class="r-prof"></i>Profiler</span>
+          <span><i class="r-work"></i>Worker</span>
+          <span><i class="r-merge"></i>Combiner</span>
+          <span><i class="r-judge"></i>Judge</span>
+          <span><b class="sym">↓</b>lead spawns a subagent</span>
+          <span><b class="sym">↑</b>subagent reports back</span>
+          <span><b class="sym go">↑</b>promoted to the result branch</span>
+        </div>
+        <figcaption class="orch-caption" id="orch-caption"></figcaption>
+      </figure>
+
+      <div class="loop-col output">
+        <span class="eyebrow">You get</span>
+        <div class="out-card">
+          <div class="out-head"><span class="eyebrow">Bespoke system</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <pre class="tree fade" data-field="tree"></pre>
+          <div class="out-metric fade"><b data-field="metric">2.33×</b><span data-field="metricLabel">goodput vs. tuned SGLang</span></div>
+        </div>
+        <div class="case-dots" role="group" aria-label="Example targets"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <a class="stat" href="blog/2026-10-08-qwen35-mi300a/"><b>2.33×</b><span>goodput of tuned SGLang · Qwen3.5-397B on 4× AMD MI300A</span></a>
+      <a class="stat" href="blog/2026-11-04-vibesys-trainium/"><b>4.4×</b><span>over the first working engine · Qwen3.8-27B on AWS Trainium2</span></a>
+      <a class="stat" href="use-cases/code-editing-predicted-outputs/"><b>5.95×</b><span>vLLM's standard decoding · code edits with predicted outputs</span></a>
+      <a class="stat" href="use-cases/show-o2-image-generation/"><b>6.27×</b><span>over PyTorch-MPS · Show-o2 image generation on a MacBook</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT ================= -->
+<section id="what">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Overview</span>
+      <h2>One system per target, not one system for every target</h2>
+    </div>
+    <div class="what-body">
+      <div>
+        <p>Today's systems software is built for generality. A serving engine, operating system, or database supports many workloads and hardware platforms, but its shared abstractions can leave opportunities in any one deployment unexploited.</p>
+        <p>Specialization can recover large gains, but building and maintaining a separate system for each deployment has rarely been worth the engineering cost. <strong>Coding agents change that calculation.</strong></p>
+      </div>
+      <div>
+        <p><strong>VibeSys uses AI agents to build and optimize bespoke systems for a specific application, workload, and hardware target.</strong> You provide the requirements, correctness checks, and a performance benchmark. Agents explore designs, implement candidates, and use measurements to decide the next change.</p>
+        <p>It started with LLM serving (<a href="https://arxiv.org/abs/2605.06068">VibeServe</a>) and now covers serving engines, databases, microservices, and kernels.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <figure class="cmp">
+        <figcaption><span class="tag">Today</span> One generic stack</figcaption>
+        <span class="layer-label">Workloads</span>
+        <div class="chips"><div class="chip">Chat</div><div class="chip">Throughput</div><div class="chip">Code edits</div><div class="chip">Image gen</div></div>
+        <span class="layer-label">System</span>
+        <div class="monolith">General-purpose engine<small>shared abstractions, headroom left on the table</small></div>
+        <span class="layer-label">Hardware</span>
+        <div class="chips"><div class="chip hw">MI300A</div><div class="chip hw">Trainium2</div><div class="chip hw">H100</div><div class="chip hw">M3 Pro</div></div>
+        <p class="cmp-note">New models and accelerators wait until someone ports the stack.</p>
+      </figure>
+      <figure class="cmp">
+        <figcaption><span class="tag accent">VibeSys</span> One bespoke system per target</figcaption>
+        <span class="layer-label">Workloads</span>
+        <div class="chips"><div class="chip">Chat</div><div class="chip">Throughput</div><div class="chip">Code edits</div><div class="chip">Image gen</div></div>
+        <span class="layer-label">System</span>
+        <div class="chips">
+          <div class="bespoke-col">chat × MI300A</div>
+          <div class="bespoke-col">tput × Trn2</div>
+          <div class="bespoke-col">edits × H100</div>
+          <div class="bespoke-col">image × M3</div>
+        </div>
+        <span class="layer-label">Hardware</span>
+        <div class="chips"><div class="chip hw">MI300A</div><div class="chip hw">Trainium2</div><div class="chip hw">H100</div><div class="chip hw">M3 Pro</div></div>
+        <p class="cmp-note">Each engine exploits what is true of its own deployment: scheduling, memory, and kernels.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>A long-running search, kept honest</h2>
+      <p>Persistent history and independent review let the search run for hundreds of rounds without drifting. Each round is a falsifiable hypothesis, recorded in git and checked by an agent that did not write the code.</p>
+    </div>
+    <div class="parts">
+      <div class="part"><span class="num">01 · OUTER LOOP</span><h3>Plan</h3><p>A fresh designer selects one falsifiable causal hypothesis from git history, profiling evidence, and durable roadmap memory.</p></div>
+      <div class="part"><span class="num">02 · INNER LOOP</span><h3>Implement</h3><p>A hypothesis-scoped implementer edits the candidate, runs targeted experiments, and reports whether to continue or nominate the result.</p></div>
+      <div class="part"><span class="num">03 · REVIEW</span><h3>Judge</h3><p>A read-only reviewer checks the implementation, invariants, and reward-hacking risks. Only after a pass does the framework, not an agent, run the official benchmark.</p></div>
+      <div class="part"><span class="num">04 · EVIDENCE</span><h3>Measure &amp; profile</h3><p>Profilers such as Nsight Systems and the PyTorch profiler locate bottlenecks and feed hints into the next design decision.</p></div>
+      <div class="part"><span class="num">SKILLS</span><h3>Domain knowledge</h3><p>Agent Skills distilled from existing engines and research: batching, paged KV, attention kernels, MLX, NKI, Tokio tracing. New domains arrive as skills, not framework changes.</p></div>
+      <div class="part"><span class="num">SANDBOX</span><h3>Isolated execution</h3><p>Candidate source is writable; evaluator inputs are read-only and integrity-checked. Runs on local GPUs, Docker, Modal, SkyPilot, Slurm, or Apple Silicon.</p></div>
+    </div>
+    <div class="cfig how-fig" data-fig="architecture" data-name="VibeSys"><img src="assets/img/architecture.png" alt="VibeSys architecture: user input (model, hardware, workload) feeds an outer loop (search policy and search state) that hands a base commit and task to an inner loop of implementer, accuracy judge, and performance evaluator agents, supported by a skills library and execution environment, producing a bespoke serving system." loading="lazy"></div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section id="results">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Results</span>
+      <h2>Engines no human wrote, on hardware the ecosystem skipped</h2>
+      <p>Each step is a change that survived judging and measurement; gray dots are every other measured candidate. Hover a chart to scrub through the run.</p>
+    </div>
+    <div class="results">
+      <article class="result wide">
+        <div class="result-meta"><h3>Qwen3.5-397B · 4× AMD MI300A</h3><span class="big">2.33× SGLang</span></div>
+        <div class="hc" data-chart="mi300a"><img src="assets/img/qwen35-397b-mi300a.png" alt="Goodput across optimization runs on four MI300As, rising from 12.8 to 2,242 tokens per second and passing tuned SGLang at 961." loading="lazy"></div>
+        <p>In 105 hours, agents took a PyTorch baseline from 12.8 to 2,242 tok/s of goodput on multi-turn chat. Stock SGLang does not run this model on MI300A, so VibeSys ported and tuned it first to build the baseline.</p>
+        <a class="more" href="blog/2026-10-08-qwen35-mi300a/">Read the post →</a>
+      </article>
+      <article class="result">
+        <div class="result-meta"><h3>Qwen3.8-27B · 1× Trainium2</h3><span class="big">195 → 861 tok/s</span></div>
+        <div class="hc" data-chart="trn2-27b"><img src="assets/img/qwen38-27b-trainium2.png" alt="Throughput of the Qwen3.8-27B engine on one Trainium2 chip rising from 195 to 861 tokens per second over 37 rounds." loading="lazy"></div>
+        <p>4.4× the first working engine, written from an empty repository. No open-source system supports this model on Trainium.</p>
+        <a class="more" href="blog/2026-11-04-vibesys-trainium/">Read the post →</a>
+      </article>
+      <article class="result">
+        <div class="result-meta"><h3>Qwen3.8-Flash-Next · 16× Trainium2</h3><span class="big">3.1×</span></div>
+        <div class="hc" data-chart="trn2-flashnext"><img src="assets/img/qwen38-flash-next-trainium2.png" alt="Throughput of the Qwen3.8-Flash-Next engine on sixteen Trainium2 chips rising from 404 to about 1,245 tokens per second over twelve rounds." loading="lazy"></div>
+        <p>On a 16-chip node, VibeSys guided by the ServingStudio simulator took the engine from 404 to about 1,245 tok/s, one bottleneck per round.</p>
+        <a class="more" href="blog/2026-11-04-vibesys-trainium/#experiment-2-qwen38-flash-next-on-16-chips-guided-by-servingstudio-trn248xlarge">Read the post →</a>
+      </article>
+    </div>
+
+    <div class="cases-title">
+      <h3>From the VibeServe paper and beyond</h3>
+      <a href="use-cases/">All use cases, with settings and artifacts →</a>
+    </div>
+    <div class="cases">
+      <a class="case" href="use-cases/code-editing-predicted-outputs/"><span class="tag">Workload</span><b>5.95×</b><span class="what">Speculative decoding for code edits</span><span class="detail">Uses the predicted-output field as a draft. Qwen3-32B, 1× H100, vs. vLLM standard decoding.</span></a>
+      <a class="case" href="use-cases/show-o2-image-generation/"><span class="tag">Hardware</span><b>6.27×</b><span class="what">Image generation on a laptop</span><span class="detail">Ports Show-o2 to MLX, within 7% of theoretical peak. MacBook (M3 Pro), vs. PyTorch-MPS.</span></a>
+      <div class="case"><span class="tag">Existing stack</span><b>4.7×</b><span class="what">In-place vLLM optimization</span><span class="detail">Adds speculative decoding to a pinned vLLM without a rewrite. Llama-3.3-70B, 2× H100.</span></div>
+      <div class="case"><span class="tag">Beyond serving</span><b>2.77×</b><span class="what">Concurrent queue</span><span class="detail">Cuts cross-thread cache-coherence traffic in an MPMC queue, vs. oneTBB's concurrent_queue.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRY IT ================= -->
+<section id="try">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Try it</span>
+      <h2>Three ways to run VibeSys</h2>
+      <p>Install the skills into the coding agent you already use, watch and steer runs in the desktop app, or drive repository-native runs from the CLI.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Interfaces">
+      <button role="tab" id="tab-plugin" aria-controls="panel-plugin" aria-selected="true">Claude Code &amp; Codex</button>
+      <button role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="false" tabindex="-1">Desktop app <span class="pill">Preview</span></button>
+      <button role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">CLI</button>
+    </div>
+
+    <!-- Plugin marketplace -->
+    <div role="tabpanel" id="panel-plugin" aria-labelledby="tab-plugin">
+      <div class="panel">
+        <div class="steps">
+          <div class="step">
+            <h3>Add the marketplace and install</h3>
+            <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>claude plugin marketplace add uw-syfi/vibesys
+<span class="p">$ </span>claude plugin install vibesys@vibesys
+<span class="c"># plus the domain knowledge your task needs</span>
+<span class="p">$ </span>claude plugin install vibesys-llm-serving@vibesys</pre></div>
+          </div>
+          <div class="step">
+            <h3>Describe the task, then optimize</h3>
+            <div class="term"><button class="copy" type="button">Copy</button><pre>/vibesys:create-task
+/vibesys:optimize &lt;task&gt;</pre></div>
+            <p><code>create-task</code> turns a description of what to optimize and what must stay correct into a task, and validates it with real jobs. <code>optimize</code> starts or resumes one long-running search: planners store hypotheses, workers try them, and every commit is measured and judged.</p>
+          </div>
+          <div class="alt-installs">
+            <span class="k">Using another agent?</span>
+            <div class="term"><button class="copy" type="button">Copy</button><pre><span class="c"># Codex</span>
+<span class="p">$ </span>codex plugin marketplace add uw-syfi/vibesys
+<span class="p">$ </span>codex plugin add vibesys@vibesys
+<span class="c"># Any agent, via npx skills</span>
+<span class="p">$ </span>npx skills add uw-syfi/vibesys/skills --skill '*' --agent &lt;agent&gt;</pre></div>
+            <p class="muted" style="font-size:14px;margin:0">Domain skills work everywhere. The full <code>optimize</code> loop is tested end to end in Claude Code. See the <a href="https://github.com/uw-syfi/vibesys/blob/main/skills/README.md#install">skills guide</a>.</p>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:17px;margin-bottom:14px">Plugins in the marketplace</h3>
+          <div class="plugins">
+            <div class="plugin core"><code>vibesys</code><span>The optimization loop: create tasks, plan hypotheses, implement, measure, judge, combine, and report progress. Install first.</span></div>
+            <div class="plugin"><code>vibesys-llm-serving</code><span>Serving-system knowledge distilled from existing engines and the literature.</span></div>
+            <div class="plugin"><code>vibesys-kernels-cuda</code><span>Correct, fast CUDA kernels, with Nsight Compute and timeline analysis.</span></div>
+            <div class="plugin"><code>vibesys-kernels-rocm</code><span>Correct, fast ROCm kernels, with rocprof analysis.</span></div>
+            <div class="plugin"><code>vibesys-kernels-trainium</code><span>Trainium kernels with the Neuron NKI pack: writing, debugging, profiling.</span></div>
+            <div class="plugin"><code>vibesys-database</code><span>Tokio runtime diagnosis for databases and other Tokio services (dial9).</span></div>
+            <div class="plugin"><code>vibesys-microservices</code><span>Microservice and custom-RPC optimization, with Tokio tracing.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop app -->
+    <div role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop" hidden>
+      <div class="panel desk">
+        <div>
+          <div class="window" aria-label="Illustration of the VibeSys desktop app showing a run">
+            <div class="win-bar"><i></i><i></i><i></i></div>
+            <div class="win-body">
+              <div class="win-side" aria-hidden="true">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>New</span>
+                <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Runs</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>Machines</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V12M12 20V5M18 20v-9"/></svg>Usage</span>
+              </div>
+              <div class="win-main">
+                <div class="win-title">
+                  <div><b>qwen35-397b</b> <span class="status">Running</span></div>
+                  <div class="win-actions"><span>Guidance</span><span>Pause</span></div>
+                </div>
+                <div class="win-meta">mi300a-node · round 207 · 105h · planner · implementer · judge · profiler</div>
+                <div class="win-tiles">
+                  <div class="tile"><div class="k">Goodput</div><div class="v">2,242</div><div class="s">tok/s · from 12.8</div></div>
+                  <div class="tile"><div class="k">vs. tuned SGLang</div><div class="v">2.33×</div><div class="s">baseline 961 tok/s</div></div>
+                  <div class="tile"><div class="k">Best value by round</div><svg id="spark" viewBox="0 0 220 64" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+                </div>
+                <div class="win-tabs" aria-hidden="true"><span class="on">Ideas</span><span>Timeline</span><span>Agents</span><span>Usage</span><span>Logs</span></div>
+                <div class="ideas">
+                  <div class="idea"><span>Overlap all-reduce with expert compute</span><span class="badge run">Running</span><span class="delta">r208</span></div>
+                  <div class="idea"><span>MTP speculative decoding</span><span class="badge pass">Passed</span><span class="delta">r206</span></div>
+                  <div class="idea"><span>Faster sequence-parallel all-reduce</span><span class="badge pass">Passed</span><span class="delta">r197</span></div>
+                  <div class="idea"><span>Larger decode graphs for long contexts</span><span class="badge fail">Failed</span><span class="delta">r189</span></div>
+                  <div class="idea"><span>Better prefix-cache eviction</span><span class="badge pass">Passed</span><span class="delta">r150</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mock-cap">Illustration of a run view, modeled on the MI300A run.</p>
+        </div>
+        <div>
+          <ul class="feature-list">
+            <li><strong>Watch runs live</strong>The best value over time, every idea tried with its verdict, a timeline of agents, and token usage.</li>
+            <li><strong>Steer mid-run</strong>Send guidance to the planner, pause, resume, or run again from where you left off.</li>
+            <li><strong>Run anywhere</strong>Drive runs on this machine or on remote hosts over SSH, each from its own Machines entry.</li>
+            <li><strong>Pick your agents</strong>Choose Claude Code or Codex models for each role: planner, implementer, judge, profiler.</li>
+          </ul>
+          <div class="step plain" style="margin-top:28px">
+            <h3>Build from source</h3>
+            <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>./support/repoctl/repoctl doctor
+<span class="p">$ </span>./support/repoctl/repoctl dev</pre></div>
+            <p>Packaged downloads are coming. See the <a href="https://github.com/uw-syfi/vibesys/blob/main/docs/contributing/desktop-development.md">desktop development guide</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLI -->
+    <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+      <div class="panel">
+        <div class="steps">
+          <div class="step">
+            <h3>Define a task in your repository</h3>
+            <div class="term"><pre><span class="c">project/</span>
+├─ .vibesys/tasks/latency/
+│  ├─ OBJECTIVE.md          <span class="c"># what to optimize</span>
+│  ├─ vibesys.input.toml    <span class="c"># build · check · measure</span>
+│  ├─ accuracy_checker/     <span class="c"># what must stay correct</span>
+│  ├─ benchmark/
+│  └─ Dockerfile            <span class="c"># optional environment</span>
+└─ your source</pre></div>
+          </div>
+          <div class="step">
+            <h3>Validate and run</h3>
+            <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>cd /path/to/project
+<span class="p">$ </span>vibesys validate --task latency
+<span class="p">$ </span>vibesys --task latency --max-rounds 4</pre></div>
+          </div>
+        </div>
+        <div>
+          <ul class="feature-list">
+            <li><strong>Your branch stays untouched</strong>Candidates are committed on a <code>vibesys-runs/&lt;run-id&gt;</code> branch. Merge it to keep the winner.</li>
+            <li><strong>Evaluate where the hardware is</strong>The agent runs in a local container; evaluation runs on Docker, Modal, SkyPilot, Slurm, or Apple Silicon.</li>
+            <li><strong>Resumable and auditable</strong>Each round is recorded in git and a framework-owned audit. Only judge-approved candidates get official results.</li>
+          </ul>
+          <p style="margin-top:24px"><a class="btn" href="https://docs.vibing.systems/docs/running-vibesys">Running VibeSys guide →</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BLOG ================= -->
+<section id="blog">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Blog</span>
+      <h2>From the blog</h2>
+    </div>
+    <!-- To add a post: copy one <a class="post"> block. Newest first; keep the three newest. -->
+    <div class="posts">
+      <a class="post" href="blog/2026-11-30-megakernels/">
+        <div class="thumb"><img src="blog/2026-11-30-megakernels/img/results.png" alt="" loading="lazy"></div>
+        <time datetime="2026-11-30">Nov 30, 2026</time>
+        <h3>Democratizing megakernels for any workload with VibeSys</h3>
+        <p>Agents wrote single-launch megakernels for six workloads, beating the best non-agent baselines by 1.69× on NVIDIA B300, 2.20× on AMD MI350X and 1.65× on AWS Trainium2.</p>
+        <span class="src">Read →</span>
+      </a>
+      <a class="post" href="blog/2026-11-04-vibesys-trainium/">
+        <div class="thumb"><img src="assets/img/qwen38-27b-trainium2.png" alt="" loading="lazy"></div>
+        <time datetime="2026-11-04">Nov 4, 2026</time>
+        <h3>VibeSys on Trainium: agents build and tune Qwen3.8 serving engines on AWS Trainium2</h3>
+        <p>On one chip, agents wrote a Qwen3.8-27B engine and raised it from 195 to 861 tok/s. On a 16-chip node, a Qwen3.8-Flash-Next engine got 3.1× faster.</p>
+        <span class="src">Read →</span>
+      </a>
+      <a class="post" href="blog/2026-10-08-qwen35-mi300a/">
+        <div class="thumb"><img src="assets/img/qwen35-397b-mi300a.png" alt="" loading="lazy"></div>
+        <time datetime="2026-10-08">Oct 8, 2026</time>
+        <h3>VibeSys builds a Qwen3.5-397B engine on MI300A, 2.3× tuned SGLang</h3>
+        <p>No human wrote engine code. In 105 hours, agents took a PyTorch baseline from 12.8 to 2,242 tok/s of goodput on multi-turn chat.</p>
+        <span class="src">Read →</span>
+      </a>
+    </div>
+    <p class="all-posts"><a href="blog/">All posts →</a> <span class="muted">· Cross-posted from the <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a></span></p>
+  </div>
+</section>
+
+<!-- ================= PAPERS ================= -->
+<section id="papers">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Papers</span>
+      <h2>Publications</h2>
+    </div>
+    <article class="paper">
+      <a href="https://arxiv.org/abs/2605.06068" class="frame" aria-label="VibeServe on arXiv"><img src="assets/img/architecture.png" alt="VibeServe architecture figure" loading="lazy"></a>
+      <div>
+        <span class="venue">arXiv 2605.06068 · May 2026</span>
+        <h3>VibeServe: Can AI Agents Build Bespoke LLM Serving Systems?</h3>
+        <p class="authors">Keisuke Kamahori, Shihang Li, Simon Peter, Baris Kasikci</p>
+        <p class="abstract">Generic LLM serving stacks cover the mainstream well but struggle on the long tail of new models, accelerators, and workloads. VibeServe is a multi-agent system that synthesizes a complete serving runtime end to end, specialized to a user-specified model, hardware, and workload. Across six case studies it matches vLLM and SGLang on a heavily optimized mainstream setup (Llama-3.1-8B on H100) and delivers 1.69×–6.27× speedups on non-standard ones.</p>
+        <div class="btns">
+          <a class="btn" href="https://arxiv.org/abs/2605.06068">arXiv</a>
+          <a class="btn" href="https://arxiv.org/pdf/2605.06068">PDF</a>
+          <a class="btn" href="blog/2026-05-12-introducing-vibeserve/">Blog post</a>
+          <a class="btn" href="https://github.com/uw-syfi/vibesys">Code</a>
+        </div>
+        <details class="bib">
+          <summary>BibTeX</summary>
+          <div class="term"><button class="copy" type="button">Copy</button><pre>@misc{kamahori2026vibeserveaiagentsbuild,
+  title={VibeServe: Can AI Agents Build Bespoke LLM Serving Systems?},
+  author={Keisuke Kamahori and Shihang Li and Simon Peter and Baris Kasikci},
+  year={2026},
+  eprint={2605.06068},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2605.06068},
+}</pre></div>
+        </details>
+      </div>
+    </article>
+    <div class="upcoming">More on VibeSys beyond serving (databases, microservices, kernels) is in progress.</div>
+  </div>
+</section>
+
+<!-- ================= PEOPLE ================= -->
+<section id="people">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">People</span>
+      <h2>Built at the UW SyFI Lab</h2>
+    </div>
+    <div class="people">
+      <div class="person"><div class="avatar">KK</div><b>Keisuke Kamahori</b><span>University of Washington</span></div>
+      <div class="person"><div class="avatar">SL</div><b>Shihang Li</b><span>University of Washington</span></div>
+      <div class="person"><div class="avatar">SP</div><b>Simon Peter</b><span>University of Washington</span></div>
+      <div class="person"><div class="avatar">BK</div><b>Baris Kasikci</b><span>University of Washington</span></div>
+    </div>
+    <p class="people-foot">With many more <a href="https://github.com/uw-syfi/vibesys/graphs/contributors">contributors on GitHub</a>. Learn more about the <a href="https://syfi.cs.washington.edu/">SyFI Lab</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington · <span id="year">2026</span></span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="use-cases/">Use cases</a>
+      <a href="blog/">Blog</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/trajectories.js" defer></script>
+<script src="assets/charts.js" defer></script>
+<script src="assets/figures.js" defer></script>
+<script src="assets/main.js" defer></script>
 </body>
 </html>

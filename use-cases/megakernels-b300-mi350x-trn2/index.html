@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Single-launch megakernels for six workloads on three chips · VibeSys use case</title>
+  <meta name="description" content="Agents wrote a megakernel that runs one batch-1 inference step in a single launch, for six workloads from dense and MoE LLMs to text-to-speech and robotics, on NVIDIA B300, AMD MI350X and AWS Trainium2. The kernels beat the best non-agent baseline on every workload and chip, by 1.69×, 2.20× and 1.65× (geometric mean).">
+  <meta property="og:title" content="Single-launch megakernels for six workloads on three chips · VibeSys use case">
+  <meta property="og:description" content="Agents wrote a megakernel that runs one batch-1 inference step in a single launch, for six workloads from dense and MoE LLMs to text-to-speech and robotics, on NVIDIA B300, AMD MI350X and AWS Trainium2. The kernels beat the best non-agent baseline on every workload and chip, by 1.69×, 2.20× and 1.65× (geometric mean).">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">SyFI blog · Megakernels</span>
+      <h1>Single-launch megakernels for six workloads on three chips</h1>
+      <p class="uc-summary">Agents wrote a megakernel that runs one batch-1 inference step in a single launch, for six workloads from dense and MoE LLMs to text-to-speech and robotics, on NVIDIA B300, AMD MI350X and AWS Trainium2. The kernels beat the best non-agent baseline on every workload and chip, by 1.69×, 2.20× and 1.65× (geometric mean).</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>1.69×</b><span>geomean on NVIDIA B300 (1.16–2.15×)</span></div><div class="uc-hl"><b>2.20×</b><span>geomean on AMD MI350X (1.03–4.20×)</span></div><div class="uc-hl"><b>1.65×</b><span>geomean on AWS Trainium2 (1.34–2.42×)</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:low-latency-decoding" title="Application: Low-latency decoding">Low-latency decoding</a><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:text-to-speech" title="Application: Text-to-speech">Text-to-speech</a><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:robotics" title="Application: Robotics">Robotics</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:audio" title="Modality: Audio">Audio</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:image" title="Modality: Image">Image</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:dense-transformer" title="Model architecture: Dense transformer">Dense transformer</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:mixture-of-experts" title="Model architecture: Mixture of experts">Mixture of experts</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:vision-language-action" title="Model architecture: Vision-language-action">Vision-language-action</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:amd-rocm" title="Hardware backend: AMD ROCm">AMD ROCm</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:aws-trainium" title="Hardware backend: AWS Trainium">AWS Trainium</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:hardware" title="Specialized for: Hardware">Hardware</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td><a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a> (Dense), <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B">Qwen3-30B-A3B</a> (MoE, top-8 of 128 experts), <a href="https://huggingface.co/google/gemma-3-4b-it">Gemma 3 4B</a> with INT8 (W8A16) and INT4 (W4A16) weights, Sesame <a href="https://huggingface.co/sesame/csm-1b">CSM-1B</a> (TTS) and Physical Intelligence <a href="https://huggingface.co/lerobot/pi05_base">π0.5</a> (VLA)</td></tr>
+<tr><th scope="row">Hardware</th><td>1× NVIDIA B300 (CUDA 13.1, PyTorch 2.13), 1× AMD MI350X (ROCm 7.1.1, PyTorch 2.10), 1× AWS Trainium2 on a trn2.3xlarge (torch-neuronx 2.14.3). On Trainium2 the four LLM workloads run as four tensor-parallel ranks over the chip&#x27;s logical NeuronCores; TTS and VLA run on one NeuronCore.</td></tr>
+<tr><th scope="row">Workload</th><td>One inference step at batch 1, computed in a single kernel launch (one NKI kernel call per NeuronCore on Trainium2). LLM steps decode one token with 128 tokens in the KV cache. A TTS step is one audio frame: a backbone step and then 31 depth-decoder steps, one per codebook. A VLA step is a 50-action chunk from 10 flow-matching steps of the action expert.</td></tr>
+<tr><th scope="row">Metric</th><td>Median (p50) step latency over 20 runs</td></tr>
+<tr><th scope="row">Baseline</th><td>The best of a per-chip search. On both GPUs the winner was always <code>torch.compile</code> (<code>max-autotune-no-cudagraphs</code>) inside a manually captured CUDA or HIP graph, with the fastest library kernel per layer and, on B300, programmatic dependent launch where it helped. On Trainium2, <code>torch.compile(backend=&quot;neuron&quot;)</code> with a sweep of <code>neuronx-cc</code> settings and graph breaks fixed by hand. Mirage MPK builds only some of the workloads on B300 and was slower than <code>torch.compile</code> on each.</td></tr>
+<tr><th scope="row">Correctness check</th><td>A trusted evaluator runs each kernel in three trials on fresh random inputs. Tokens must match the PyTorch reference exactly, other outputs must stay within a tolerance band set against an FP32 reference, and inputs must be left unmodified.</td></tr>
+<tr><th scope="row">Starting point</th><td>A PyTorch reference and a task statement for each workload</td></tr>
+<tr><th scope="row">Agents</th><td>Claude Code with Opus 5.5 as the VibeSys lead, in the divide-and-conquer megakernel mode</td></tr>
+<tr><th scope="row">Run</th><td>A 5-hour budget per task. Each B300 run started 40 to 104 subagents.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>At batch 1, a decode step is a long chain of small kernels. Launch latency, the bubble while one kernel drains and the next fills, and the round trip of activations through global memory make up a large share of each step. A megakernel removes these costs by running the whole step in one launch.</p>
+<p>The catch is that a megakernel has to be written for one configuration. The model architecture, the chip, the input shapes and the quantization scheme all change how it should look. Hand-written megakernels, like <a href="https://hazyresearch.stanford.edu/blog/2025-05-27-no-bubbles">Hazy Research&#39;s Llama-1B kernel</a>, cover one model on one GPU. Compilers such as <a href="https://github.com/mirage-project/mirage">Mirage MPK</a> cover only the operators and models they ship with. A bespoke kernel per configuration is what performs best, and agents can write one for each.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-11-30-megakernels/img/results.png" alt="Speedup of the best non-agent baseline and the VibeSys megakernel over PyTorch eager, on six workloads and three accelerators."></p>
+<p class="caption">Speedup over PyTorch eager (log scale). The red arrows mark the megakernel's speedup over the best non-agent baseline on the same chip.</p>
+
+<p>The megakernels beat the best non-agent baseline on every workload and chip. Speedup is the baseline&#39;s p50 step latency divided by the megakernel&#39;s, both graded by the same evaluator on the same chip.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Model</th>
+<th align="right">B300</th>
+<th align="right">MI350X</th>
+<th align="right">Trainium2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dense</td>
+<td>Qwen3-0.6B</td>
+<td align="right">1.83×</td>
+<td align="right">4.20×</td>
+<td align="right">1.54×</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>Qwen3-30B-A3B</td>
+<td align="right">1.74×</td>
+<td align="right">2.30×</td>
+<td align="right">2.03×</td>
+</tr>
+<tr>
+<td>W8</td>
+<td>Gemma 3 4B, INT8 weights</td>
+<td align="right">2.04×</td>
+<td align="right">2.36×</td>
+<td align="right">1.43×</td>
+</tr>
+<tr>
+<td>W4</td>
+<td>Gemma 3 4B, INT4 weights</td>
+<td align="right">2.15×</td>
+<td align="right">2.35×</td>
+<td align="right">2.42×</td>
+</tr>
+<tr>
+<td>TTS</td>
+<td>CSM-1B</td>
+<td align="right">1.45×</td>
+<td align="right">1.03×</td>
+<td align="right">1.34×</td>
+</tr>
+<tr>
+<td>VLA</td>
+<td>π0.5</td>
+<td align="right">1.16×</td>
+<td align="right">2.07×</td>
+<td align="right">1.42×</td>
+</tr>
+<tr>
+<td><strong>Geomean</strong></td>
+<td></td>
+<td align="right"><strong>1.69×</strong></td>
+<td align="right"><strong>2.20×</strong></td>
+<td align="right"><strong>1.65×</strong></td>
+</tr>
+</tbody></table></div>
+<p>On B300 the biggest gains are on the quantized Gemma 3 cases. On MI350X the dense step went from 1.595 ms to 0.380 ms. The Trainium2 baselines already include hand fixes for graph breaks. Those fixes alone made the MoE and TTS baselines 6.2× and 12.4× faster than plain <code>torch.compile</code>. Per-step latencies for every cell are in the <a href="https://github.com/vibesys-playground/vibesys-megakernels">repository</a>.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<p>VibeSys ran in a divide-and-conquer mode built for megakernels:</p>
+<ol>
+<li><strong>One correct kernel first.</strong> A worker writes a single-launch kernel that passes the evaluator, even if it is slow. In four of the six B300 runs this first kernel was slower than the best baseline.</li>
+<li><strong>A phase map.</strong> A profiler breaks the step inside the kernel into phases (for example QKV, attention, output projection, gate/up, down, LM head) and measures how much time each takes.</li>
+<li><strong>Phases in parallel.</strong> The lead hands the slowest phases to separate workers, each on its own branch. In the dense B300 run, these were roughly attention, the matrix-vector phases and the barrier between phases.</li>
+<li><strong>Judge on the whole step.</strong> Phases share one launch, so one can get faster at the expense of another. A combiner merges the phase changes, a judge reviews them, and the lead promotes a candidate only if the whole step measures faster than the current best.</li>
+<li><strong>Repeat.</strong> On B300 the agents passed the baseline within about two hours in the runs that started behind it.</li>
+</ol>
+<p>The final kernels show how far this goes. The B300 dense kernel is one persistent cooperative kernel with five barriers per layer, attention split across 144 blocks with the last-arriving block summing partials, and an argmax done with a single 64-bit atomic. The MI350X dense kernel drops grid barriers entirely: each value is tagged with a per-call epoch, consumers spin on exactly the words they need, and each block loads its next weight slice before it waits on its inputs.</p>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Simple scaffolding was enough.</strong> Specialized profiling tools and a microbenchmark harness did not improve the final kernels; the agents rebuilt such tools when they needed them. Parallel work and a fresh context for every role mattered more.</li>
+<li><strong>Tuned graphs are a strong baseline, and megakernels still win at batch 1.</strong> Every baseline already used CUDA or HIP graphs, the best library kernels and, on B300, PDL.</li>
+<li><strong>Not every step benefits.</strong> For the <a href="https://huggingface.co/Overworld/Waypoint-1.5-1B">Waypoint-1.5</a> world model, each frame is compute-bound, so a megakernel has little overhead to remove. The agents&#39; kernels came close but never pulled clearly ahead: 0.92×, 1.02× and 0.77× of the best baseline on B300, MI350X and Trainium2.</li>
+<li><strong>Multi-GPU is still hard.</strong> For batch-1 <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash">DeepSeek-V4.1-Flash</a> on four GB300s, the agents wrote a correct megakernel from scratch, but it reached 0.25× of the hand-written <a href="https://github.com/sgl-project/sgl-nvidia-mega">sgl-nvidia-mega</a>. The cross-GPU all-reduces, including fixing a deadlock, took about three quarters of the time budget.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://github.com/vibesys-playground/vibesys-megakernels">Final megakernels and all non-agent baselines</a> (public)</li>
+<li><a href="https://github.com/uw-syfi/vibesys/tree/main/examples/kernels/megakernels">Megakernel tasks and trusted evaluator</a> (public)</li>
+<li><a href="/blog/2026-11-30-megakernels/">Blog post: Democratizing Megakernels for Any Workload with VibeSys</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a> (public)</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/show-o2-image-generation/"><span>← Previous</span>Image generation with Show-o2 on a MacBook and an H100</a><a class="uc-next" href="/use-cases/qwen38-27b-trainium2/"><span>Next →</span>Qwen3.8-27B from scratch on one AWS Trainium2 chip</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

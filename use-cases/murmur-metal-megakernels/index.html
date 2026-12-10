@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metal megakernels for speech encoding and diarization on a MacBook · VibeSys use case</title>
+  <meta name="description" content="Murmur&#x27;s speech pipeline spends real time in VibeVoice&#x27;s speech encoder and pyannote&#x27;s diarization, which are built from convolutions, LSTMs and clustering rather than transformer layers. Agents wrote fused Metal kernels for both on an Apple M4 Max, making the encoder 1.59× and diarization 2.21× faster with identical outputs.">
+  <meta property="og:title" content="Metal megakernels for speech encoding and diarization on a MacBook · VibeSys use case">
+  <meta property="og:description" content="Murmur&#x27;s speech pipeline spends real time in VibeVoice&#x27;s speech encoder and pyannote&#x27;s diarization, which are built from convolutions, LSTMs and clustering rather than transformer layers. Agents wrote fused Metal kernels for both on an Apple M4 Max, making the encoder 1.59× and diarization 2.21× faster with identical outputs.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">SyFI blog · Megakernels</span>
+      <h1>Metal megakernels for speech encoding and diarization on a MacBook</h1>
+      <p class="uc-summary">Murmur&#x27;s speech pipeline spends real time in VibeVoice&#x27;s speech encoder and pyannote&#x27;s diarization, which are built from convolutions, LSTMs and clustering rather than transformer layers. Agents wrote fused Metal kernels for both on an Apple M4 Max, making the encoder 1.59× and diarization 2.21× faster with identical outputs.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>2.21×</b><span>pyannote diarization on a full AMI meeting (10.41 → 4.71 s)</span></div><div class="uc-hl"><b>1.59×</b><span>speech encoder time in transcription (16.1 → 10.1 s)</span></div><div class="uc-hl"><b>1,058</b><span>speaker turns, all identical to the original</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:speech-recognition" title="Application: Speech recognition">Speech recognition</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:audio" title="Modality: Audio">Audio</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:convolutional-network" title="Model architecture: Convolutional network">Convolutional network</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:recurrent-network" title="Model architecture: Recurrent network">Recurrent network</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:apple-silicon-mlx" title="Hardware backend: Apple Silicon (MLX)">Apple Silicon (MLX)</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:hardware" title="Specialized for: Hardware">Hardware</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">System</th><td><a href="https://github.com/uw-syfi/Murmur">Murmur</a>, a long-context ASR system, running <a href="https://huggingface.co/microsoft/VibeVoice-ASR">VibeVoice-ASR</a> (8.5B speech LLM, MLX INT4 build) and <a href="https://huggingface.co/pyannote/speaker-diarization-3.1">pyannote speaker-diarization-3.1</a> (FP32): a segmentation network, a WeSpeaker embedding model and clustering</td></tr>
+<tr><th scope="row">Hardware</th><td>Apple M4 Max (MLX and Metal)</td></tr>
+<tr><th scope="row">Workload</th><td>AMI meeting ES2004a (headset audio). Diarization was also timed on ES2004a Array1-01, IS1009a and TS3003a.</td></tr>
+<tr><th scope="row">Metric</th><td>Encoder time and end-to-end transcription time for a full meeting; diarization wall time from waveform to speaker turns</td></tr>
+<tr><th scope="row">Baseline</th><td>Murmur&#x27;s existing MLX path. For the full-meeting encoder number, an intermediate version that already fused the encoder&#x27;s seven causal taps.</td></tr>
+<tr><th scope="row">Correctness check</th><td>Encoder embeddings matched the stock encoder on 23 inputs, and a full transcription reproduced all 157 segments (text, timestamps, speakers). Diarization matched all 1,058 labelled turns across four recordings, including speaker IDs and start and end times, with identical DER.</td></tr>
+<tr><th scope="row">Run</th><td>A two-hour VibeSys campaign for each component</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Megakernels and fused kernels usually target the transformer layers of mainstream LLMs. Before VibeVoice-ASR decodes, its speech encoders turn raw audio into features, and pyannote labels who speaks when. Those stages are causal convolutions, a residual CNN, a bidirectional LSTM and hierarchical clustering. On a MacBook they run through MLX and Metal. These are long-tail workloads that would benefit from fusion, but where the engineering effort has been the bottleneck.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-11-30-megakernels/img/murmur.png" alt="Latency of the VibeVoice speech encoders and of pyannote speaker diarization on one AMI meeting, before and after VibeSys, on an Apple M4 Max."></p>
+<p class="caption">Latency of two Murmur components on AMI meeting ES2004a (headset audio) on an Apple M4 Max, before and after a two-hour VibeSys campaign each.</p>
+
+<p>On a full meeting, mean encoder time fell from <strong>16.11 s to 10.11 s (1.59×)</strong>, and end-to-end transcription from 99.35 s to 93.36 s. Against the stock encoder on three meeting chunks, encoding took 1.008 s instead of 2.099 s.</p>
+<p>Diarization got faster on every recording tested:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Recording</th>
+<th align="right">Original</th>
+<th align="right">With kernels</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ES2004a Mix-Headset</td>
+<td align="right">10.414 s</td>
+<td align="right">4.714 s</td>
+</tr>
+<tr>
+<td>ES2004a Array1-01</td>
+<td align="right">10.100 s</td>
+<td align="right">4.732 s</td>
+</tr>
+<tr>
+<td>IS1009a Mix-Headset</td>
+<td align="right">7.847 s</td>
+<td align="right">3.460 s</td>
+</tr>
+<tr>
+<td>TS3003a Mix-Headset</td>
+<td align="right">14.230 s</td>
+<td align="right">6.692 s</td>
+</tr>
+</tbody></table></div>
+<p>On ES2004a, peak live MLX memory also dropped from 2.63 to 2.05 GiB. Both changes are merged into Murmur.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<p><strong>Speech encoder</strong></p>
+<ol>
+<li><strong>One dispatch per residual block.</strong> At 32 to 128 channels, a single Metal dispatch computes both RMS norms, the seven-tap causal depthwise mixer, both residual updates and the two feed-forward projections with GELU. Each threadgroup loads its six-frame left context and keeps intermediates on chip, with weights packed in 8×8 tiles for SIMD-group loads.</li>
+<li><strong>Partial fusion for wide blocks.</strong> At 256 to 2,048 channels, the norms and causal mixer are fused and the feed-forward network stays in MLX. The kernel matches the reference reduction order so the embeddings do not change.</li>
+</ol>
+<p><strong>Diarization</strong></p>
+<ol>
+<li><strong>Winograd convolutions for speaker embeddings.</strong> The biggest saving. The WeSpeaker stem reads filterbank features directly and fuses the 3×3 convolution, bias and ReLU, and the residual blocks use Winograd tiles with the output transform fused. This stage went from 8.38 s to 3.93 s on ES2004a.</li>
+<li><strong>Batched LSTM.</strong> Both directions of each LSTM layer run in one launch, and each threadgroup advances eight audio windows at once, reusing the recurrent weights across them.</li>
+<li><strong>Faster clustering.</strong> A tiled GPU nearest-neighbor reduction for centroid linkage, keeping the original tie-breaking rule so merges come out the same.</li>
+</ol>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Long-tail components are worth fusing too.</strong> Hand-written kernels rarely target a diarization pipeline on Apple silicon. Here a two-hour agent run per component produced kernels that were merged.</li>
+<li><strong>Exactness is a useful constraint.</strong> Both kernels match the reference reduction order and tie rules, so the outputs (157 transcript segments, 1,058 speaker turns) stay identical rather than merely close.</li>
+<li><strong>Find the dominant stage first.</strong> In diarization, speaker embedding extraction was the largest cost, and Winograd convolutions there gave most of the gain.</li>
+<li><strong>Same approach inside a real system.</strong> The method behind the <a href="/use-cases/megakernels-b300-mi350x-trn2/">megakernels on B300, MI350X and Trainium2</a> carried over to a real application, with Murmur&#39;s own tests and benchmarks as the check.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://github.com/uw-syfi/Murmur/pull/40">Speech encoder pull request</a> (public, merged)</li>
+<li><a href="https://github.com/uw-syfi/Murmur/pull/42">Diarization pull request</a> (public, merged)</li>
+<li><a href="https://github.com/uw-syfi/Murmur">Murmur</a> (public)</li>
+<li><a href="/blog/2026-11-30-megakernels/">Blog post: Democratizing Megakernels for Any Workload with VibeSys</a>, &quot;Vibe-megakernels in the wild&quot;</li>
+<li><a href="https://syfi.cs.washington.edu/blog/2026-11-13-murmur/">Murmur blog post</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a> (public)</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/qwen3-tts-trainium2/"><span>← Previous</span>Streaming Qwen3-TTS on one AWS Trainium2 chip</a><a class="uc-next" href="/use-cases/concurrent-data-structures/"><span>Next →</span>Concurrent stacks, maps and priority queues for one workload each</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

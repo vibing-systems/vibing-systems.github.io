@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streaming speech recognition with Moonshine · VibeSys use case</title>
+  <meta name="description" content="Moonshine&#x27;s sliding-window encoder only needs to encode the newest audio, but vLLM&#x27;s encoder path re-encodes every time. A system with a per-stream encoder cache cut time to first token by 1.69× for 32 live streams on an L4.">
+  <meta property="og:title" content="Streaming speech recognition with Moonshine · VibeSys use case">
+  <meta property="og:description" content="Moonshine&#x27;s sliding-window encoder only needs to encode the newest audio, but vLLM&#x27;s encoder path re-encodes every time. A system with a per-stream encoder cache cut time to first token by 1.69× for 32 live streams on an L4.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeServe paper · Scenario E</span>
+      <h1>Streaming speech recognition with Moonshine</h1>
+      <p class="uc-summary">Moonshine&#x27;s sliding-window encoder only needs to encode the newest audio, but vLLM&#x27;s encoder path re-encodes every time. A system with a per-stream encoder cache cut time to first token by 1.69× for 32 live streams on an L4.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>1.69×</b><span>faster time to first token than the vLLM plugin</span></div><div class="uc-hl"><b>32</b><span>concurrent audio streams</span></div><div class="uc-hl"><b>8.71 h</b><span>16 iterations</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:speech-recognition" title="Application: Speech recognition">Speech recognition</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:audio" title="Modality: Audio">Audio</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:encoderdecoder" title="Model architecture: Encoder–decoder">Encoder–decoder</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td><a href="https://huggingface.co/UsefulSensors/moonshine-streaming-medium">Moonshine Streaming medium</a>, an encoder–decoder ASR model whose encoder uses sliding-window attention</td></tr>
+<tr><th scope="row">Hardware</th><td>1× NVIDIA L4</td></tr>
+<tr><th scope="row">Workload</th><td>32 concurrent streaming clients, each sending a 2-second audio chunk every 2 seconds</td></tr>
+<tr><th scope="row">Metric</th><td>Time to first token (TTFT) per chunk</td></tr>
+<tr><th scope="row">Baseline</th><td>vLLM with Moonshine ported in as an out-of-tree model plugin</td></tr>
+<tr><th scope="row">Starting point</th><td>Empty repository (a second run started from vLLM v0.26.0)</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI</td></tr>
+<tr><th scope="row">Run</th><td>16 iterations, 8.71 h. 49 Orchestrator, 46 Implementer, 45 Judge and 24 Performance Evaluator calls.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Whisper-style encoders attend over the whole clip, so every new chunk means re-encoding the utterance from the start. Moonshine&#39;s encoder uses sliding-window attention instead: frames already encoded stay valid as audio arrives, and only the new tail needs encoding. Taking advantage of that needs three things:</p>
+<ol>
+<li>a per-stream encoder cache aligned with the sliding window,</li>
+<li>eviction that follows the window&#39;s stride, and</li>
+<li>a scheduler that batches per-chunk encoder work with per-token decoder work across many streams.</li>
+</ol>
+<p>vLLM can run Moonshine through a plugin, but its encoder path is built for one-shot encoding. Caching encoder state per stream would mean changing the scheduler, the request lifecycle and how encoder state interacts with the KV cache, which a plugin cannot do. So every chunk repeats work.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-05-12-introducing-vibeserve/img/exp/moonshine.png" alt="TTFT speedup over the vLLM plugin per iteration, reaching 1.69×."></p>
+<p class="caption">TTFT speedup over the vLLM-Moonshine plugin at 32 concurrent streams, per iteration.</p>
+
+<p>The generated system reached <strong>1.69×</strong> faster TTFT than the plugin baseline.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ol>
+<li><strong>A working system that was slower (0.84×).</strong> The first working version aligned the per-stream encoder cache with Moonshine&#39;s sliding window, but still trailed the baseline.</li>
+<li><strong>CUDA graphs.</strong> Graph capture brought it past the baseline.</li>
+<li><strong>A paged cache for encoder state.</strong> Managing per-stream encoder state with a paged KV cache reached 1.69×, which held to the end.</li>
+</ol>
+<h2 id="starting-from-vllm-instead">Starting from vLLM instead</h2>
+<p>A second run started from vLLM v0.26.0, but vLLM had no Moonshine model, so the agents built the encoder–decoder path outside it. In that run, p50 TTFT fell from 7,076.6 ms (one stream) to 268.4 ms (four concurrent streams). The biggest drop (5,902 ms to 430 ms) came from serving streams concurrently with bounded per-session admission and a queue-and-drain micro-batcher, not from model changes. Profiling showed the decoder, about 464 ms per chunk, dominates the encoder at about 19 ms.</p>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>The model&#39;s design is only half the win.</strong> Sliding-window attention makes incremental encoding possible; the serving system has to manage per-stream state to actually get it.</li>
+<li><strong>Scheduling can matter more than kernels.</strong> In the seeded run, admission control and micro-batching moved latency more than any model-level change.</li>
+<li><strong>Agents route around abstractions that don&#39;t fit.</strong> When the seed codebase lacked support, the agents built outside it rather than make risky invasive edits.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://arxiv.org/abs/2605.06068">Paper</a>, §4.2 (Scenario E) and Appendix B (seeded run, Table 4)</li>
+<li><a href="/blog/2026-05-12-introducing-vibeserve/">VibeServe introduction post</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+<li>The generated engine for this scenario is not public yet.</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/hybrid-prompt-caching-l4/"><span>← Previous</span>Prompt caching for a hybrid model on an L4</a><a class="uc-next" href="/use-cases/json-decoding-macbook/"><span>Next →</span>Constrained JSON decoding on a MacBook</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
