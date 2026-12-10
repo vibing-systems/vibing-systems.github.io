@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Use cases · VibeSys</title>
+  <meta name="description" content="What VibeSys builds: the setting, the measured result, the artifacts and the lessons for each case study.">
+  <meta property="og:title" content="VibeSys use cases">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main">
+<section class="hero uc-hero">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Use cases</span>
+      <h1 style="font-size:clamp(32px,5vw,48px)">What agents built, and what they learned</h1>
+      <p>Each page gives the setting (model, hardware, workload, baseline and correctness check), the measured result, links to the code where it is public, and what the run taught us. The first seven come from the <a href="https://arxiv.org/abs/2605.06068">VibeServe paper</a>.</p>
+    </div>
+
+    <div class="uc-filters" id="uc-filters">
+<div class="uc-frow" role="group" aria-label="Application"><span class="k">Application</span><div class="chips"><button type="button" class="uc-chip" data-tag="application:chat-serving" data-group="application" aria-pressed="false">Chat serving<span class="n">4</span></button><button type="button" class="uc-chip" data-tag="application:code-editing" data-group="application" aria-pressed="false">Code editing<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:rag" data-group="application" aria-pressed="false">RAG<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:long-context" data-group="application" aria-pressed="false">Long context<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:speech-recognition" data-group="application" aria-pressed="false">Speech recognition<span class="n">2</span></button><button type="button" class="uc-chip" data-tag="application:structured-output" data-group="application" aria-pressed="false">Structured output<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:image-generation" data-group="application" aria-pressed="false">Image generation<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:low-latency-decoding" data-group="application" aria-pressed="false">Low-latency decoding<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:text-to-speech" data-group="application" aria-pressed="false">Text-to-speech<span class="n">2</span></button><button type="button" class="uc-chip" data-tag="application:robotics" data-group="application" aria-pressed="false">Robotics<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:concurrent-data-structures" data-group="application" aria-pressed="false">Concurrent data structures<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="application:microservices" data-group="application" aria-pressed="false">Microservices<span class="n">1</span></button></div></div>
+<div class="uc-frow" role="group" aria-label="Modality"><span class="k">Modality</span><div class="chips"><button type="button" class="uc-chip" data-tag="modality:text" data-group="modality" aria-pressed="false">Text<span class="n">10</span></button><button type="button" class="uc-chip" data-tag="modality:audio" data-group="modality" aria-pressed="false">Audio<span class="n">4</span></button><button type="button" class="uc-chip" data-tag="modality:image" data-group="modality" aria-pressed="false">Image<span class="n">2</span></button></div></div>
+<div class="uc-frow" role="group" aria-label="Model architecture"><span class="k">Model architecture</span><div class="chips"><button type="button" class="uc-chip" data-tag="architecture:dense-transformer" data-group="architecture" aria-pressed="false">Dense transformer<span class="n">5</span></button><button type="button" class="uc-chip" data-tag="architecture:mixture-of-experts" data-group="architecture" aria-pressed="false">Mixture of experts<span class="n">3</span></button><button type="button" class="uc-chip" data-tag="architecture:hybrid-linear-attention" data-group="architecture" aria-pressed="false">Hybrid linear attention<span class="n">4</span></button><button type="button" class="uc-chip" data-tag="architecture:encoderdecoder" data-group="architecture" aria-pressed="false">Encoder–decoder<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="architecture:unified-autoregressive-diffusion" data-group="architecture" aria-pressed="false">Unified autoregressive + diffusion<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="architecture:vision-language-action" data-group="architecture" aria-pressed="false">Vision-language-action<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="architecture:neural-audio-codec" data-group="architecture" aria-pressed="false">Neural audio codec<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="architecture:convolutional-network" data-group="architecture" aria-pressed="false">Convolutional network<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="architecture:recurrent-network" data-group="architecture" aria-pressed="false">Recurrent network<span class="n">1</span></button></div></div>
+<div class="uc-frow" role="group" aria-label="Hardware backend"><span class="k">Hardware backend</span><div class="chips"><button type="button" class="uc-chip" data-tag="hardware:nvidia-cuda" data-group="hardware" aria-pressed="false">NVIDIA CUDA<span class="n">6</span></button><button type="button" class="uc-chip" data-tag="hardware:amd-rocm" data-group="hardware" aria-pressed="false">AMD ROCm<span class="n">2</span></button><button type="button" class="uc-chip" data-tag="hardware:apple-silicon-mlx" data-group="hardware" aria-pressed="false">Apple Silicon (MLX)<span class="n">3</span></button><button type="button" class="uc-chip" data-tag="hardware:aws-trainium" data-group="hardware" aria-pressed="false">AWS Trainium<span class="n">4</span></button><button type="button" class="uc-chip" data-tag="hardware:cpu" data-group="hardware" aria-pressed="false">CPU<span class="n">2</span></button></div></div>
+<div class="uc-frow" role="group" aria-label="Specialized for"><span class="k">Specialized for</span><div class="chips"><button type="button" class="uc-chip" data-tag="specialized:mainstream-baseline" data-group="specialized" aria-pressed="false">Mainstream baseline<span class="n">1</span></button><button type="button" class="uc-chip" data-tag="specialized:hardware" data-group="specialized" aria-pressed="false">Hardware<span class="n">8</span></button><button type="button" class="uc-chip" data-tag="specialized:model-architecture" data-group="specialized" aria-pressed="false">Model architecture<span class="n">9</span></button><button type="button" class="uc-chip" data-tag="specialized:workload" data-group="specialized" aria-pressed="false">Workload<span class="n">9</span></button></div></div>
+      <div class="uc-fstatus"><span id="uc-count" aria-live="polite">14 use cases</span><button type="button" class="uc-clear" id="uc-clear" hidden>Clear filters</button></div>
+    </div>
+
+    <div class="uc-grid" id="uc-grid">
+      <a class="uc-card" href="standard-llm-serving-h100/" data-tags="application:chat-serving modality:text architecture:dense-transformer hardware:nvidia-cuda specialized:mainstream-baseline">
+        <span class="uc-src">VibeServe paper · Scenario A</span>
+        <div class="uc-metric"><b>≈ vLLM</b><span>throughput parity, +5% over SGLang</span></div>
+        <h3>Standard LLM serving on an H100</h3>
+        <p>The control experiment. On the setting vLLM and SGLang are built for, the generated engine reached parity with vLLM and passed SGLang.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Chat serving</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Dense transformer</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="specialized">Mainstream baseline</span></div>
+      </a>
+      <a class="uc-card" href="moe-serving-mi300a/" data-tags="application:chat-serving modality:text architecture:mixture-of-experts architecture:hybrid-linear-attention hardware:amd-rocm specialized:hardware specialized:model-architecture specialized:workload">
+        <span class="uc-src">VibeServe paper · Scenario B</span>
+        <div class="uc-metric"><b>2.33×</b><span>goodput vs. tuned SGLang</span></div>
+        <h3>Distributed MoE serving on AMD MI300A</h3>
+        <p>A 397B hybrid MoE across four MI300As. The engine went from 12.8 to 2,242 tok/s, 2.33× a ported and tuned SGLang.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Chat serving</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Mixture of experts</span><span class="uc-tag" data-group="architecture">Hybrid linear attention</span><span class="uc-tag" data-group="hardware">AMD ROCm</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="code-editing-predicted-outputs/" data-tags="application:code-editing modality:text architecture:dense-transformer hardware:nvidia-cuda specialized:workload">
+        <span class="uc-src">VibeServe paper · Scenario C</span>
+        <div class="uc-metric"><b>5.95×</b><span>vs. vLLM standard decoding</span></div>
+        <h3>Code editing with predicted outputs</h3>
+        <p>Treats the user&#x27;s predicted output as a free draft. 5.95× faster than vLLM, 2.0× faster than vLLM with speculative decoding.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Code editing</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Dense transformer</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="hybrid-prompt-caching-l4/" data-tags="application:rag application:long-context modality:text architecture:hybrid-linear-attention hardware:nvidia-cuda specialized:model-architecture specialized:workload">
+        <span class="uc-src">VibeServe paper · Scenario D</span>
+        <div class="uc-metric"><b>3.45×</b><span>throughput vs. vLLM</span></div>
+        <h3>Prompt caching for a hybrid model on an L4</h3>
+        <p>Snapshots DeltaNet state once, exactly at the 32k-token shared prefix, so requests stop recomputing it. 3.45× vLLM on an L4.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">RAG</span><span class="uc-tag" data-group="application">Long context</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Hybrid linear attention</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="streaming-asr-moonshine/" data-tags="application:speech-recognition modality:audio architecture:encoderdecoder hardware:nvidia-cuda specialized:model-architecture specialized:workload">
+        <span class="uc-src">VibeServe paper · Scenario E</span>
+        <div class="uc-metric"><b>1.69×</b><span>TTFT vs. vLLM plugin</span></div>
+        <h3>Streaming speech recognition with Moonshine</h3>
+        <p>Gives each audio stream its own encoder cache, so new audio is encoded once. 1.69× faster first tokens than a vLLM plugin.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Speech recognition</span><span class="uc-tag" data-group="modality">Audio</span><span class="uc-tag" data-group="architecture">Encoder–decoder</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="json-decoding-macbook/" data-tags="application:structured-output modality:text architecture:dense-transformer hardware:apple-silicon-mlx specialized:hardware specialized:workload">
+        <span class="uc-src">VibeServe paper · Scenario F</span>
+        <div class="uc-metric"><b>2.6×</b><span>vs. mlx_lm autoregressive</span></div>
+        <h3>Constrained JSON decoding on a MacBook</h3>
+        <p>Constrained decoding, a small draft model and an MLX prefill fix on Apple Silicon. 22.1 s down to 8.6 s per JSON response.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Structured output</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Dense transformer</span><span class="uc-tag" data-group="hardware">Apple Silicon (MLX)</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="show-o2-image-generation/" data-tags="application:image-generation modality:image modality:text architecture:unified-autoregressive-diffusion hardware:apple-silicon-mlx hardware:nvidia-cuda specialized:model-architecture specialized:hardware">
+        <span class="uc-src">VibeServe paper · Scenario G</span>
+        <div class="uc-metric"><b>6.27×</b><span>vs. PyTorch-MPS on a MacBook</span></div>
+        <h3>Image generation with Show-o2 on a MacBook and an H100</h3>
+        <p>A unified autoregressive and diffusion model no stack supports. 6.27× PyTorch-MPS on a MacBook, near the hardware floor; 21.4% lower latency on an H100.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Image generation</span><span class="uc-tag" data-group="modality">Image</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Unified autoregressive + diffusion</span><span class="uc-tag" data-group="hardware">Apple Silicon (MLX)</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Hardware</span></div>
+      </a>
+      <a class="uc-card" href="megakernels-b300-mi350x-trn2/" data-tags="application:low-latency-decoding application:text-to-speech application:robotics modality:text modality:audio modality:image architecture:dense-transformer architecture:mixture-of-experts architecture:vision-language-action hardware:nvidia-cuda hardware:amd-rocm hardware:aws-trainium specialized:hardware specialized:model-architecture specialized:workload">
+        <span class="uc-src">SyFI blog · Megakernels</span>
+        <div class="uc-metric"><b>2.20×</b><span>geomean vs. best baseline on MI350X</span></div>
+        <h3>Single-launch megakernels for six workloads on three chips</h3>
+        <p>One kernel launch per inference step, for six workloads on three chips. 1.69× on B300, 2.20× on MI350X and 1.65× on Trainium2 over tuned torch.compile baselines.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Low-latency decoding</span><span class="uc-tag" data-group="application">Text-to-speech</span><span class="uc-tag" data-group="application">Robotics</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="modality">Audio</span><span class="uc-tag" data-group="modality">Image</span><span class="uc-tag" data-group="architecture">Dense transformer</span><span class="uc-tag" data-group="architecture">Mixture of experts</span><span class="uc-tag" data-group="architecture">Vision-language-action</span><span class="uc-tag" data-group="hardware">NVIDIA CUDA</span><span class="uc-tag" data-group="hardware">AMD ROCm</span><span class="uc-tag" data-group="hardware">AWS Trainium</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="qwen38-27b-trainium2/" data-tags="application:chat-serving modality:text architecture:hybrid-linear-attention hardware:aws-trainium specialized:hardware specialized:model-architecture">
+        <span class="uc-src">SyFI blog · VibeSys on Trainium</span>
+        <div class="uc-metric"><b>4.4×</b><span>throughput vs. first working engine</span></div>
+        <h3>Qwen3.8-27B from scratch on one AWS Trainium2 chip</h3>
+        <p>A new hybrid model on hardware the serving ecosystem skips. Agents built the engine from scratch and took it from 195 to 861 tok/s.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Chat serving</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Hybrid linear attention</span><span class="uc-tag" data-group="hardware">AWS Trainium</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span></div>
+      </a>
+      <a class="uc-card" href="qwen38-flash-next-trainium2/" data-tags="application:chat-serving modality:text architecture:mixture-of-experts architecture:hybrid-linear-attention hardware:aws-trainium specialized:hardware specialized:model-architecture">
+        <span class="uc-src">SyFI blog · VibeSys on Trainium</span>
+        <div class="uc-metric"><b>3.1×</b><span>throughput vs. starting engine</span></div>
+        <h3>Qwen3.8-Flash-Next on 16 Trainium2 chips, guided by a simulator</h3>
+        <p>A 512-expert hybrid model across 16 Trainium2 chips. A simulator picked the bottleneck each round, VibeSys fixed it, and throughput rose 3.1×.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Chat serving</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Mixture of experts</span><span class="uc-tag" data-group="architecture">Hybrid linear attention</span><span class="uc-tag" data-group="hardware">AWS Trainium</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span></div>
+      </a>
+      <a class="uc-card" href="qwen3-tts-trainium2/" data-tags="application:text-to-speech modality:audio modality:text architecture:dense-transformer architecture:neural-audio-codec hardware:aws-trainium specialized:hardware specialized:model-architecture specialized:workload">
+        <span class="uc-src">VibeSys run · public repo</span>
+        <div class="uc-metric"><b>26.5 req/s</b><span>SLO goodput on one Trainium2 chip</span></div>
+        <h3>Streaming Qwen3-TTS on one AWS Trainium2 chip</h3>
+        <p>A two-stage speech model with no Trainium server. 26.5 req/s of streaming goodput on one chip, each request playing within 200 ms and never stalling.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Text-to-speech</span><span class="uc-tag" data-group="modality">Audio</span><span class="uc-tag" data-group="modality">Text</span><span class="uc-tag" data-group="architecture">Dense transformer</span><span class="uc-tag" data-group="architecture">Neural audio codec</span><span class="uc-tag" data-group="hardware">AWS Trainium</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="murmur-metal-megakernels/" data-tags="application:speech-recognition modality:audio architecture:convolutional-network architecture:recurrent-network hardware:apple-silicon-mlx specialized:hardware specialized:model-architecture">
+        <span class="uc-src">SyFI blog · Megakernels</span>
+        <div class="uc-metric"><b>2.21×</b><span>diarization vs. original Murmur</span></div>
+        <h3>Metal megakernels for speech encoding and diarization on a MacBook</h3>
+        <p>Fused Metal kernels for the convolution, LSTM and clustering parts of a speech pipeline. 1.59× faster encoding and 2.21× faster diarization on an M4 Max, outputs unchanged.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Speech recognition</span><span class="uc-tag" data-group="modality">Audio</span><span class="uc-tag" data-group="architecture">Convolutional network</span><span class="uc-tag" data-group="architecture">Recurrent network</span><span class="uc-tag" data-group="hardware">Apple Silicon (MLX)</span><span class="uc-tag" data-group="specialized">Hardware</span><span class="uc-tag" data-group="specialized">Model architecture</span></div>
+      </a>
+      <a class="uc-card" href="concurrent-data-structures/" data-tags="application:concurrent-data-structures hardware:cpu specialized:workload">
+        <span class="uc-src">VibeSys runs · public repos</span>
+        <div class="uc-metric"><b>3.5×</b><span>SPSC stack vs. Boost.Lockfree</span></div>
+        <h3>Concurrent stacks, maps and priority queues for one workload each</h3>
+        <p>Sixteen runs, each specializing one concurrent data structure for one access pattern. Up to 6.2× a single-mutex seed, and 3.5× Boost.Lockfree on an SPSC stack.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Concurrent data structures</span><span class="uc-tag" data-group="hardware">CPU</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+      <a class="uc-card" href="microservices-kubernetes/" data-tags="application:microservices hardware:cpu specialized:workload">
+        <span class="uc-src">VibeSys runs · public repos</span>
+        <div class="uc-metric"><b>+29.8%</b><span>Train Ticket throughput, OTel-guided</span></div>
+        <h3>Microservices on Kubernetes with correctness gates and OpenTelemetry</h3>
+        <p>Two microservice benchmarks on Kubernetes, three rounds each, with and without tracing. With OpenTelemetry profiles, Train Ticket throughput rose 29.8% in matched trials.</p>
+        <div class="uc-tags"><span class="uc-tag" data-group="application">Microservices</span><span class="uc-tag" data-group="hardware">CPU</span><span class="uc-tag" data-group="specialized">Workload</span></div>
+      </a>
+    </div>
+    <p class="uc-empty" id="uc-empty" hidden>No use case matches every selected tag. Try removing one.</p>
+
+    <h2 class="uc-sumtitle">At a glance</h2>
+    <div class="table-wrap uc-summary-table"><table>
+      <thead><tr><th>Use case</th><th>Model</th><th>Hardware</th><th>Baseline</th><th>Result</th></tr></thead>
+      <tbody>
+<tr><td><a href="standard-llm-serving-h100/">Standard LLM serving</a></td><td>Llama-3.1-8B-Instruct</td><td>1× NVIDIA H100</td><td>vLLM, SGLang</td><td class="num">≈ vLLM</td></tr>
+<tr><td><a href="moe-serving-mi300a/">Distributed MoE on AMD</a></td><td>Qwen3.5-397B-A17B-MXFP4</td><td>4× AMD MI300A</td><td>SGLang (ported and tuned)</td><td class="num">2.33×</td></tr>
+<tr><td><a href="code-editing-predicted-outputs/">Code editing</a></td><td>Qwen3-32B</td><td>1× NVIDIA H100</td><td>vLLM, vLLM + EAGLE-3</td><td class="num">5.95×</td></tr>
+<tr><td><a href="hybrid-prompt-caching-l4/">Hybrid-model prompt caching</a></td><td>Olmo-Hybrid-7B</td><td>1× NVIDIA L4</td><td>vLLM with prefix caching</td><td class="num">3.45×</td></tr>
+<tr><td><a href="streaming-asr-moonshine/">Streaming ASR</a></td><td>Moonshine Streaming medium</td><td>1× NVIDIA L4</td><td>vLLM + Moonshine plugin</td><td class="num">1.69×</td></tr>
+<tr><td><a href="json-decoding-macbook/">Local JSON decoding</a></td><td>Llama-3.1-8B-Instruct (8-bit MLX)</td><td>MacBook Pro (M3 Pro)</td><td>mlx_lm</td><td class="num">2.6×</td></tr>
+<tr><td><a href="show-o2-image-generation/">Local image generation</a></td><td>Show-o2 1.5B-HQ</td><td>MacBook Pro (M3 Pro); 1× H100</td><td>PyTorch reference</td><td class="num">6.27×</td></tr>
+<tr><td><a href="megakernels-b300-mi350x-trn2/">Megakernels on three chips</a></td><td>Qwen3-0.6B, Qwen3-30B-A3B, Gemma 3 4B (W8, W4), CSM-1B, π0.5</td><td>1× NVIDIA B300; 1× AMD MI350X; 1× AWS Trainium2</td><td>Best non-agent baseline per chip (torch.compile, graphs, library kernels)</td><td class="num">2.20×</td></tr>
+<tr><td><a href="qwen38-27b-trainium2/">Hybrid LLM on Trainium</a></td><td>Qwen3.8-27B (BF16)</td><td>1× AWS Trainium2 (trn2.3xlarge)</td><td>First working engine (no other system runs this model here)</td><td class="num">4.4×</td></tr>
+<tr><td><a href="qwen38-flash-next-trainium2/">Simulator-guided MoE on Trainium</a></td><td>Qwen3.8-Flash-Next (BF16)</td><td>16× AWS Trainium2 (trn2.48xlarge)</td><td>Simple TorchNeuron engine (403.7 tok/s)</td><td class="num">3.1×</td></tr>
+<tr><td><a href="qwen3-tts-trainium2/">Streaming TTS on Trainium</a></td><td>Qwen3-TTS 12Hz 1.7B CustomVoice</td><td>1× AWS Trainium2 (trn2.3xlarge)</td><td>First correct port (0.022 req/s)</td><td class="num">26.5 req/s</td></tr>
+<tr><td><a href="murmur-metal-megakernels/">Metal kernels for ASR</a></td><td>VibeVoice-ASR speech encoder; pyannote 3.1 diarization</td><td>Apple M4 Max</td><td>Murmur&#x27;s MLX pipeline</td><td class="num">2.21×</td></tr>
+<tr><td><a href="concurrent-data-structures/">Concurrent data structures</a></td><td>Concurrent stack, unordered map, ordered map, priority queue</td><td>Intel Xeon Gold 6530; AMD EPYC 9554</td><td>Single-mutex Rust seed; Boost.Lockfree; oneTBB</td><td class="num">3.5×</td></tr>
+<tr><td><a href="microservices-kubernetes/">Microservices on Kubernetes</a></td><td>Train Ticket; DeathStarBench Social Network</td><td>Local Kubernetes (kind) cluster</td><td>Unchanged upstream source</td><td class="num">+29.8%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/usecases.js" defer></script>
+</body>
+</html>

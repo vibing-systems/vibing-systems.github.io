@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Microservices on Kubernetes with correctness gates and OpenTelemetry · VibeSys use case</title>
+  <meta name="description" content="Agents optimized the source of two microservice benchmarks, Train Ticket and DeathStarBench Social Network, under a fixed Kubernetes topology, with a semantic correctness gate before every benchmark. With an OpenTelemetry profile required before each round, Train Ticket throughput rose 29.8% over the unchanged source in matched trials.">
+  <meta property="og:title" content="Microservices on Kubernetes with correctness gates and OpenTelemetry · VibeSys use case">
+  <meta property="og:description" content="Agents optimized the source of two microservice benchmarks, Train Ticket and DeathStarBench Social Network, under a fixed Kubernetes topology, with a semantic correctness gate before every benchmark. With an OpenTelemetry profile required before each round, Train Ticket throughput rose 29.8% over the unchanged source in matched trials.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeSys runs · public repos</span>
+      <h1>Microservices on Kubernetes with correctness gates and OpenTelemetry</h1>
+      <p class="uc-summary">Agents optimized the source of two microservice benchmarks, Train Ticket and DeathStarBench Social Network, under a fixed Kubernetes topology, with a semantic correctness gate before every benchmark. With an OpenTelemetry profile required before each round, Train Ticket throughput rose 29.8% over the unchanged source in matched trials.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>+29.8%</b><span>Train Ticket throughput with OTel-guided rounds (1,282 → 1,665 ops/s, zero failures)</span></div><div class="uc-hl"><b>−2.26%</b><span>Social Network read p50 from a one-line Memcached pooling fix (3.72 → 3.64 ms)</span></div><div class="uc-hl"><b>1:15 to 1:50</b><span>wall time per three-round campaign, 14 to 15 model calls each</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:microservices" title="Application: Microservices">Microservices</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:cpu" title="Hardware backend: CPU">CPU</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">System</th><td><a href="https://github.com/FudanSELab/train-ticket">Train Ticket</a> (Java, MongoDB-backed), with six services evaluated: config, station, train, travel, route and price. <a href="https://github.com/delimitrou/DeathStarBench">DeathStarBench Social Network</a> (C++ and Thrift, with Memcached and MongoDB).</td></tr>
+<tr><th scope="row">Hardware</th><td>A local kind Kubernetes cluster on one x86_64 host (256 CPUs, 1.5 TB RAM). Each evaluation builds images and deploys into a fresh namespace.</td></tr>
+<tr><th scope="row">Workload</th><td>Train Ticket, closed loop at concurrency 128, three trials of 300 s warmup plus 30 s measurement. Social Network, open loop at 300 operations/s (50% user-timeline reads, 40% home-timeline reads, 10% compose plus read-your-write).</td></tr>
+<tr><th scope="row">Metric</th><td>Train Ticket, logical operations per second with zero failed operations. Social Network, p50 latency of scored read operations.</td></tr>
+<tr><th scope="row">Baseline</th><td>The unchanged upstream source, deployed with the same manifests, measured in matched trials (three per arm)</td></tr>
+<tr><th scope="row">Correctness check</th><td>A Kubernetes accuracy gate before every benchmark. Train Ticket ran 34,570 to 48,851 checks over contracts, strict schemas, the seed catalog, referential integrity, randomized CRUD, read-your-write, update and delete visibility, and stale indexes. Social Network ran a 6,000-operation semantic workload covering ordering, pagination, visibility, identity, compose read-your-write and persistence-backed paths.</td></tr>
+<tr><th scope="row">Starting point</th><td>Upstream source. Manifests, replica counts, resources, tracing and service topology were fixed; only application code or its build could change.</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI with <code>gpt-5.6-luna</code> at <code>xhigh</code>. In the OTel campaigns, the objective required an OpenTelemetry profile before each round&#x27;s plan.</td></tr>
+<tr><th scope="row">Run</th><td>Four three-round campaigns on 2026-09-23, 1h15m to 1h50m of wall time each</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Microservice benchmarks are already built from general-purpose parts: web frameworks, ORMs, caches, connection pools and logging. Each part is tuned for no workload in particular. The waste sits in the glue: a repository read done twice, a cache write the request waits for, a pooled connection closed after every use, routine logs at INFO.</p>
+<p>Finding that waste means reading code across many services, and then proving that a fix keeps the externally visible behavior. Here, every candidate is built, deployed to a fresh Kubernetes namespace and run against a semantic gate before any benchmark. A change that is faster but breaks read-your-write, ordering or a delete is never measured.</p>
+<h2 id="result">Result</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Campaign</th>
+<th>Objective</th>
+<th align="right">Unchanged source</th>
+<th align="right">Selected</th>
+<th align="right">Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Train Ticket</td>
+<td>throughput (ops/s)</td>
+<td align="right">1,397.50</td>
+<td align="right">1,433.33</td>
+<td align="right">+2.56%</td>
+</tr>
+<tr>
+<td>Train Ticket + OTel</td>
+<td>throughput (ops/s)</td>
+<td align="right">1,282.16</td>
+<td align="right"><strong>1,664.65</strong></td>
+<td align="right"><strong>+29.8%</strong></td>
+</tr>
+<tr>
+<td>Social Network</td>
+<td>read p50 (ms)</td>
+<td align="right">3.723</td>
+<td align="right">3.639</td>
+<td align="right">−2.26%</td>
+</tr>
+<tr>
+<td>Social Network + OTel</td>
+<td>read p50 (ms)</td>
+<td align="right">3.856</td>
+<td align="right">3.734</td>
+<td align="right">−3.2% (provisional)</td>
+</tr>
+</tbody></table></div>
+<p>Each row is a median over three matched trials per arm, all with zero failed operations, except the last. For Social Network + OTel, the unchanged source was measured earlier at a different collector setting, so the 3.2% is not a matched result.</p>
+<p>The two clear results:</p>
+<ul>
+<li><strong>Train Ticket + OTel, +29.8%.</strong> The per-trial ranges do not overlap (1,248 to 1,334 vs. 1,615 to 1,706 ops/s).</li>
+<li><strong>Social Network, −2.26% read p50.</strong> The trial ranges are only narrowly separated. Mean latency fell 16.3% and p99 fell 14.5%.</li>
+</ul>
+<p>The plain Train Ticket run&#39;s +2.56% falls inside run-to-run noise. Its p50 latency fell 34.7%, but under a closed-loop load, latency and throughput move together. The two Train Ticket baselines differ (1,397 vs. 1,282 ops/s) because the campaigns used different framework revisions and benchmark seeds, so compare within a row, not across rows.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ol>
+<li><strong>Train Ticket: de-duplicate a read, then cache config (OTel).</strong> The first profile captured 2,807 spans. It showed the config service as the dominant path and 96 repository lookups for 48 train reads by ID, so <code>TrainServiceImpl.retrieve</code> was reading the same train type twice. The agent kept the first result. The round-3 profile confirmed the fix (42 reads, 42 lookups), and showed config reads were still the largest cost (p95 93 ms). The agent added a bounded, write-coherent cache for config reads: a read/write lock, no negative caching, and list invalidation after every acknowledged create, update and delete. That candidate was selected.</li>
+<li><strong>Train Ticket: logging only (no traces).</strong> Without profiles, the selected change demoted 67 routine INFO logs to DEBUG across six services. The duplicate-read fix was tried in round 2, and the official median fell 12% for reasons the run could not attribute, so it was not kept. A config cache was tried in round 3, but the judge rejected the first version: its list snapshot was unbounded, and out-of-order concurrent writes could publish stale data.</li>
+<li><strong>Social Network: stop closing pooled connections.</strong> After a successful Memcached multi-get, <code>PostStorageHandler::ReadPosts</code> closed the client before returning it to the pool. Deleting that one <code>memcached_quit</code> call was the selected change. Two later ideas passed the gate but measured slower. One was moving hydrated posts instead of copying them; its first attempt did not take effect, because the generated Thrift type had no move constructor, and the judge caught it. The other fetched only the missing suffix on the MongoDB fallback path.</li>
+<li><strong>Social Network: stop waiting on cache warming (OTel).</strong> Traces showed that user-timeline cache misses fell back to MongoDB and then waited for Memcached writes before replying. The agent moved that warming to a bounded background queue with safe shutdown. The two later rounds were correct but slower.</li>
+</ol>
+<h2 id="collapsing-the-services">Collapsing the services</h2>
+<p>An earlier series of runs (July 2026, Codex with <code>gpt-5.5</code>) changed the topology instead of the code. It asked for Train Ticket&#39;s 12 read-only welcome and list routes to be served by a single process, with no gateway, discovery service, database or cache. The reference deployment uses 21 containers and about 9 GiB of memory, and first showed failures at 20,000 requests/s.</p>
+<p>The selected Go monolith served <strong>39,993 requests/s</strong> at a 40,000 requests/s offered load, with zero errors in 400,000 requests, p95 5.8 ms and p99 10.1 ms. It used about 8 MiB of memory idle, 37 MiB at peak, and was ready 33 to 43 ms after launch. In the last run, the seed monolith already sustained the rate, but its p99 was 98 ms and it failed the warmup gate. Letting the accept loops handle connections directly, instead of handing them to a worker queue, brought p99 to about 10 ms. A request-line-only parser pushed p99 back up to 35 to 37 ms and was parked. The result covers only this read-only surface, not Train Ticket&#39;s write, auth, order or payment APIs. The earlier runs in the series are not public yet.</p>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Profiles changed what the agents tried.</strong> Without traces, the best Train Ticket change was log demotion. With a profile required each round, the agent found the duplicate read and the config hot path, then used the next profile to confirm the fix had taken effect. This is one pair of runs, on different framework revisions.</li>
+<li><strong>The gate blocks fast but wrong changes.</strong> A config cache that could serve stale data after concurrent writes was rejected before it was deployed. A move-semantics change that never took effect was stopped before it was benchmarked.</li>
+<li><strong>Small effects need matched controls.</strong> The plain Train Ticket gain sat inside the baseline&#39;s interval. We only report a result as clear when unchanged and selected source run back to back with the same seeds.</li>
+<li><strong>Topology is another lever, at a cost in scope.</strong> Collapsing the read path into one process doubled the request rate at which the reference deployment started failing, with zero errors. That holds only for a read-only subset of the API, under a different workload from the campaigns above.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://github.com/vibesys-playground/train-ticket-vibesys-20260923">Train Ticket campaign</a> (public)</li>
+<li><a href="https://github.com/vibesys-playground/train-ticket-vibesys-otel-20260923">Train Ticket campaign with OpenTelemetry</a> (public)</li>
+<li><a href="https://github.com/vibesys-playground/social-network-vibesys-20260923">Social Network campaign</a> (public)</li>
+<li><a href="https://github.com/vibesys-playground/social-network-vibesys-otel-20260923">Social Network campaign with OpenTelemetry</a> (public)</li>
+<li><a href="https://github.com/vibesys-playground/train-ticket-monolith-40k-v4-20260720">Train Ticket read-only monolith</a> (public)</li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/concurrent-data-structures/"><span>← Previous</span>Concurrent stacks, maps and priority queues for one workload each</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

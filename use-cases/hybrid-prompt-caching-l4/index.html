@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt caching for a hybrid model on an L4 · VibeSys use case</title>
+  <meta name="description" content="Olmo-Hybrid-7B mixes Gated DeltaNet and attention layers, which makes prefix caching awkward. For a RAG-style workload with a 32k-token shared prefix, the generated system cached exactly the right state and reached 3.45× vLLM&#x27;s throughput on a 24 GB L4.">
+  <meta property="og:title" content="Prompt caching for a hybrid model on an L4 · VibeSys use case">
+  <meta property="og:description" content="Olmo-Hybrid-7B mixes Gated DeltaNet and attention layers, which makes prefix caching awkward. For a RAG-style workload with a 32k-token shared prefix, the generated system cached exactly the right state and reached 3.45× vLLM&#x27;s throughput on a 24 GB L4.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeServe paper · Scenario D</span>
+      <h1>Prompt caching for a hybrid model on an L4</h1>
+      <p class="uc-summary">Olmo-Hybrid-7B mixes Gated DeltaNet and attention layers, which makes prefix caching awkward. For a RAG-style workload with a 32k-token shared prefix, the generated system cached exactly the right state and reached 3.45× vLLM&#x27;s throughput on a 24 GB L4.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>3.45×</b><span>throughput over vLLM with prefix caching on</span></div><div class="uc-hl"><b>12.4×</b><span>from prefix caching alone, in an A/B test</span></div><div class="uc-hl"><b>12.54 h</b><span>15 iterations</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:rag" title="Application: RAG">RAG</a><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:long-context" title="Application: Long context">Long context</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:hybrid-linear-attention" title="Model architecture: Hybrid linear attention">Hybrid linear attention</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:model-architecture" title="Specialized for: Model architecture">Model architecture</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td><a href="https://huggingface.co/allenai/Olmo-Hybrid-7B">Olmo-Hybrid-7B</a>, Gated DeltaNet layers interleaved with self-attention</td></tr>
+<tr><th scope="row">Hardware</th><td>1× NVIDIA L4 (24 GB)</td></tr>
+<tr><th scope="row">Workload</th><td>RAG-style. Every request shares a 32k-token prefix, adds a 128-token suffix of its own, and generates 128 tokens. Concurrency 20.</td></tr>
+<tr><th scope="row">Metric</th><td>Token-generation throughput</td></tr>
+<tr><th scope="row">Baseline</th><td>vLLM with <code>--dtype bfloat16 --max-model-len 36864 --gpu-memory-utilization 0.92 --enable-prefix-caching</code>, plus its DeltaNet prefix-caching setting (<code>mamba_cache_mode</code>)</td></tr>
+<tr><th scope="row">Starting point</th><td>Empty repository (a second run started from vLLM v0.26.0)</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI</td></tr>
+<tr><th scope="row">Run</th><td>15 iterations, 12.54 h. 47 Orchestrator, 33 Implementer, 33 Judge and 23 Performance Evaluator calls.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Attention layers keep a KV cache that grows with every token, so a shared prefix can be cached token by token and read by many requests. A DeltaNet layer instead keeps one fixed-size state that summarizes everything so far and is updated in place. To reuse a prefix, the system has to snapshot that state at the prefix boundary, alongside the attention KV blocks.</p>
+<p>vLLM does expose a DeltaNet prefix-caching setting, and the baseline turns it on. Neither of its two policies fits this workload:</p>
+<ul>
+<li><strong><code>all</code></strong> snapshots the state every 80 tokens. Over a 32k-token prefix that is hundreds of snapshots that are never reused, and they swamp a 24 GB GPU.</li>
+<li><strong><code>align</code></strong> snapshots only at the end of each prefill. Every request ends with its own 128 tokens, so that snapshot is never shared.</li>
+</ul>
+<p>What this workload needs is one snapshot exactly at the 32k-token split between shared and unique text. A generic two-policy design cannot express that. A bespoke system can, because it knows the workload up front. Without it, vLLM recomputes the 32k-token prefix for every request.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-05-12-introducing-vibeserve/img/exp/olmo_hybrid_prompt_cache.png" alt="Throughput speedup over vLLM per iteration, plateauing at 3.45×."></p>
+<p class="caption">Throughput relative to vLLM per iteration on the 32k-shared-prefix workload.</p>
+
+<p>The generated system plateaued at <strong>3.45×</strong> vLLM&#39;s throughput.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ol>
+<li><strong>Six rounds of failed accuracy gates.</strong> Building the dual cache (attention KV blocks plus a DeltaNet snapshot at the prefix boundary) is easy to get subtly wrong, and the Judge rejected the first six attempts.</li>
+<li><strong>Batched decode on shared state.</strong> Continuous batched decoding against the shared prefix state brought the first big gain.</li>
+<li><strong>CUDA graphs.</strong> Capturing the decode step took it to the plateau.</li>
+</ol>
+<p>The Accuracy Judge took 30.1% of agent time here, more than in any other scenario, because the cache machinery needed careful review.</p>
+<h2 id="starting-from-vllm-instead">Starting from vLLM instead</h2>
+<p>A second run started from vLLM v0.26.0, which already supports Olmo-Hybrid. The agents fixed a weight-loading bug in vLLM&#39;s fused conv1d loader, configured the V1 engine, replaced a per-request global lock with vLLM&#39;s own continuous batching, and added the workload-specific prefix cache. It matched the from-scratch result by round 4, roughly twice as fast in wall-clock time. A controlled A/B test in that run isolated the cache: turning it on raised throughput from 6.04 to 74.98 tok/s (<strong>12.4×</strong>).</p>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>Knowing the workload changes the cache design.</strong> One snapshot at a known boundary beats a policy that has to guess for every workload.</li>
+<li><strong>Correctness is the bottleneck for stateful caches.</strong> Most of the early rounds went to getting cache invariants right. A wrong cache silently corrupts outputs, so the independent Judge earns its cost here.</li>
+<li><strong>Seeding helps when the seed fits.</strong> vLLM already had the model and most of the engine, so starting from it halved the time to the same result.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://arxiv.org/abs/2605.06068">Paper</a>, §4.2 (Scenario D), §4.3 and Appendix B (seeded run, Table 3)</li>
+<li><a href="/blog/2026-05-12-introducing-vibeserve/">VibeServe introduction post</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+<li>The generated engine for this scenario is not public yet.</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/code-editing-predicted-outputs/"><span>← Previous</span>Code editing with predicted outputs</a><a class="uc-next" href="/use-cases/streaming-asr-moonshine/"><span>Next →</span>Streaming speech recognition with Moonshine</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

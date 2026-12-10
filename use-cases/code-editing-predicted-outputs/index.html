@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code editing with predicted outputs · VibeSys use case</title>
+  <meta name="description" content="For code edits, the file before the edit is a near-perfect guess of the output. A serving system built around OpenAI&#x27;s predicted-outputs interface ran Qwen3-32B 5.95× faster than vLLM, and 2.0× faster than vLLM with speculative decoding.">
+  <meta property="og:title" content="Code editing with predicted outputs · VibeSys use case">
+  <meta property="og:description" content="For code edits, the file before the edit is a near-perfect guess of the output. A serving system built around OpenAI&#x27;s predicted-outputs interface ran Qwen3-32B 5.95× faster than vLLM, and 2.0× faster than vLLM with speculative decoding.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeServe paper · Scenario C</span>
+      <h1>Code editing with predicted outputs</h1>
+      <p class="uc-summary">For code edits, the file before the edit is a near-perfect guess of the output. A serving system built around OpenAI&#x27;s predicted-outputs interface ran Qwen3-32B 5.95× faster than vLLM, and 2.0× faster than vLLM with speculative decoding.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>5.95×</b><span>lower latency than vLLM standard decoding</span></div><div class="uc-hl"><b>2.0×</b><span>over vLLM with EAGLE-3 speculative decoding (≈3.0×)</span></div><div class="uc-hl"><b>8.66 h</b><span>15 iterations</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:code-editing" title="Application: Code editing">Code editing</a><a class="uc-tag" data-group="modality" href="/use-cases/?tag=modality:text" title="Modality: Text">Text</a><a class="uc-tag" data-group="architecture" href="/use-cases/?tag=architecture:dense-transformer" title="Model architecture: Dense transformer">Dense transformer</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:nvidia-cuda" title="Hardware backend: NVIDIA CUDA">NVIDIA CUDA</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">Model</th><td>Qwen3-32B (dense, Q/K-norm, grouped-query attention)</td></tr>
+<tr><th scope="row">Hardware</th><td>1× NVIDIA H100</td></tr>
+<tr><th scope="row">Workload</th><td><a href="https://arxiv.org/abs/2404.03543">CodeEditorBench</a> requests sent with OpenAI&#x27;s <a href="https://platform.openai.com/docs/guides/predicted-outputs">predicted-outputs interface</a>: each request carries an instruction and the most likely answer</td></tr>
+<tr><th scope="row">Metric</th><td>Single-batch latency</td></tr>
+<tr><th scope="row">Baselines</th><td>vLLM (<code>--gpu-memory-utilization 0.95 --max-model-len 4096</code>), and vLLM with EAGLE-3 speculative decoding (<code>AngelSlim/Qwen3-32B_eagle3</code>, 7 speculative tokens)</td></tr>
+<tr><th scope="row">Starting point</th><td>Empty repository</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI</td></tr>
+<tr><th scope="row">Run</th><td>15 iterations, 8.66 h. 47 Orchestrator, 36 Implementer, 36 Judge and 23 Performance Evaluator calls.</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>Predicted outputs are speculative decoding where the draft costs nothing: the user supplies it. The engine runs a window of K predicted tokens through the model in one forward pass, keeps the longest prefix the model agrees with, falls back to one normal token at the first mismatch, and resumes from the prediction. When the overlap is high, latency drops by nearly a factor of K with no extra compute.</p>
+<p>vLLM and SGLang support speculative decoding with a draft model, but not this interface. A predicted output is a different kind of request. It needs a per-request stream of predicted tokens, a verifier that consumes the stream until it diverges, and well-defined fallback behavior. Adding that to vLLM touches the scheduler, the sequence-group state and the sampler. A bespoke system can build its request lifecycle around the interface from the start.</p>
+<h2 id="result">Result</h2>
+<p><img src="/blog/2026-05-12-introducing-vibeserve/img/exp/qwen_32b_code_edit.png" alt="Speedup over vLLM per round, reaching 5.95×; dashed lines mark vLLM with and without speculative decoding."></p>
+<p class="caption">Speedup over vLLM per round on CodeEditorBench. Dashed lines: vLLM without (1.0×) and with (≈3.0×) speculative decoding.</p>
+
+<p>By iteration 14 the generated system was <strong>5.95×</strong> faster than vLLM&#39;s standard decoding and <strong>2.0×</strong> faster than vLLM with EAGLE-3 speculative decoding.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ol>
+<li><strong>CUDA graphs first.</strong> An early pass captured the decode step in CUDA graphs.</li>
+<li><strong>The verifier (iteration 3).</strong> The agents added a predicted-output verifier: propose tokens from the user&#39;s prediction in 16-token blocks and check each block with one forward pass of the model. That alone reached 2.9×, level with vLLM&#39;s draft-model speculative decoding at zero draft compute.</li>
+<li><strong>Tuning the loop (to iteration 14).</strong> Block sizing and acceptance bookkeeping took it the rest of the way to 5.95×.</li>
+</ol>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>An interface can be the optimization.</strong> The win comes from accepting information the client already has. A generic API has no place for it, so a generic engine cannot use it.</li>
+<li><strong>The workload decides the design.</strong> Code edits overlap heavily with their input, so a free draft beats a trained draft model. For workloads with less overlap, the trade-off would differ, and a bespoke system can make that call per deployment.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li><a href="https://arxiv.org/abs/2605.06068">Paper</a>, §4.2 (Scenario C) and Appendix A</li>
+<li><a href="/blog/2026-05-12-introducing-vibeserve/">VibeServe introduction post</a></li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+<li>The generated engine for this scenario is not public yet.</li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/moe-serving-mi300a/"><span>← Previous</span>Distributed MoE serving on AMD MI300A</a><a class="uc-next" href="/use-cases/hybrid-prompt-caching-l4/"><span>Next →</span>Prompt caching for a hybrid model on an L4</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

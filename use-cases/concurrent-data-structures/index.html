@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Concurrent stacks, maps and priority queues for one workload each · VibeSys use case</title>
+  <meta name="description" content="Agents rebuilt a concurrent stack, an unordered map, an ordered map and a priority queue for one producer/consumer or read/write mix at a time, starting from a single-mutex Rust seed. Across nine stack and map runs the results were 1.7× to 6.2× the seed, and ahead of Boost.Lockfree or oneTBB in six of them.">
+  <meta property="og:title" content="Concurrent stacks, maps and priority queues for one workload each · VibeSys use case">
+  <meta property="og:description" content="Agents rebuilt a concurrent stack, an unordered map, an ordered map and a priority queue for one producer/consumer or read/write mix at a time, starting from a single-mutex Rust seed. Across nine stack and map runs the results were 1.7× to 6.2× the seed, and ahead of Boost.Lockfree or oneTBB in six of them.">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="/assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="VibeSys home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      VibeSys
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="/#what">Overview</a>
+      <a href="/#results">Results</a>
+      <a href="/#try">Try it</a>
+      <a href="/use-cases/" aria-current="page">Use cases</a>
+      <a href="/blog/" aria-current="false">Blog</a>
+      <a href="/#papers">Papers</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+    </nav>
+    <a class="nav-gh" href="https://github.com/uw-syfi/vibesys">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      uw-syfi/vibesys
+    </a>
+  </div>
+</header>
+<main id="main" class="post-page">
+  <article class="wrap post-wrap uc-page">
+    <header class="post-head">
+      <a class="back" href="/use-cases/">← All use cases</a>
+      <span class="eyebrow">VibeSys runs · public repos</span>
+      <h1>Concurrent stacks, maps and priority queues for one workload each</h1>
+      <p class="uc-summary">Agents rebuilt a concurrent stack, an unordered map, an ordered map and a priority queue for one producer/consumer or read/write mix at a time, starting from a single-mutex Rust seed. Across nine stack and map runs the results were 1.7× to 6.2× the seed, and ahead of Boost.Lockfree or oneTBB in six of them.</p>
+      <div class="uc-highlights"><div class="uc-hl"><b>3.5×</b><span>Boost.Lockfree <code>stack</code> on the SPSC stack (14.20 vs. 4.05 M ops/s)</span></div><div class="uc-hl"><b>2.5×</b><span>oneTBB <code>concurrent_map</code> on a range-heavy ordered map (4.66 vs. 1.89 M ops/s)</span></div><div class="uc-hl"><b>6 of 9</b><span>stack and map runs ahead of the library; both single-writer/multi-reader maps stayed behind oneTBB</span></div></div>
+      <div class="uc-tags"><a class="uc-tag" data-group="application" href="/use-cases/?tag=application:concurrent-data-structures" title="Application: Concurrent data structures">Concurrent data structures</a><a class="uc-tag" data-group="hardware" href="/use-cases/?tag=hardware:cpu" title="Hardware backend: CPU">CPU</a><a class="uc-tag" data-group="specialized" href="/use-cases/?tag=specialized:workload" title="Specialized for: Workload">Workload</a></div>
+    </header>
+    <div class="prose">
+<h2 id="setting">Setting</h2>
+<div class="table-wrap uc-facts"><table>
+<tr><th scope="row">System</th><td>A bounded concurrent stack (capacity 1024), an unordered map and an ordered map (256 8-byte keys, 8-byte values), and a bounded priority queue (capacity 1024, 8-byte values). Each exports a copying C ABI as a native shared library.</td></tr>
+<tr><th scope="row">Hardware</th><td>Stacks and maps on a 1-socket Intel Xeon Gold 6530. Priority queues on a host with an AMD EPYC 9554.</td></tr>
+<tr><th scope="row">Workload</th><td>One scenario per run. Stacks and priority queues vary the producer/consumer mix (SPSC, SPMC, MPSC, MPMC, with 1 or 4 threads per side). Maps use 4 client threads in a single-writer/multi-reader, multi-writer, point-heavy or range-heavy mix.</td></tr>
+<tr><th scope="row">Metric</th><td>Successful operations per second from a trusted Rust runner, with FFI calls, payload copies and failed try-operations counted in elapsed time</td></tr>
+<tr><th scope="row">Baseline</th><td>The naive seed, plus Boost.Lockfree <code>stack</code> for stacks, oneTBB <code>concurrent_hash_map</code> for the unordered map and oneTBB <code>concurrent_map</code> for the ordered map. Stack and map numbers are re-measured back to back after the run (median of repeated 10 s runs).</td></tr>
+<tr><th scope="row">Correctness check</th><td>ABI probes (ownership, bounds, empty/full, value sizes), then the Porcupine linearizability checker on 100 concurrent histories of about 24 operations. Priority queues are checked against a bounded priority-queue model (a reservation-aware one for MPMC).</td></tr>
+<tr><th scope="row">Starting point</th><td>A deliberately naive Rust implementation, one <code>std::sync::Mutex</code> around a standard collection</td></tr>
+<tr><th scope="row">Agents</th><td>Codex CLI with <code>gpt-5.6-luna</code>. Stacks and maps, and the 8-round priority-queue runs, used <code>xhigh</code> reasoning effort; the 3-round priority-queue runs used default effort.</td></tr>
+<tr><th scope="row">Run</th><td>Stacks and maps, 3 rounds each, nine runs launched together. Priority queues, 3 rounds (about 20 to 40 min each) or 8 rounds (about 5 to 7 h each).</td></tr>
+</table></div>
+<h2 id="why-a-generic-system-falls-short">Why a generic system falls short</h2>
+<p>A general-purpose concurrent library has to be correct for every thread mix, value size and operation ratio at once. A queue that may have many producers needs atomic read-modify-writes on its hot path even when the application only ever runs one. A concurrent map has to handle writers on every key even when one thread writes and three only read.</p>
+<p>Once the access pattern is fixed, much of that generality can go. With exactly one producer and one consumer, the two sides can hand items over with plain acquire/release loads and stores. A range-heavy ordered map can split the key space so that a scan touches one or two shards. These designs are only correct for the pattern they were built for, which is what VibeSys is for: each run gets one scenario, a trusted evaluator, and a linearizability gate that every candidate must pass.</p>
+<h2 id="result">Result</h2>
+<p><strong>Stacks and maps.</strong> Throughput in million successful operations per second, re-measured back to back on the run machine after the run.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Structure</th>
+<th>Scenario</th>
+<th align="right">Seed</th>
+<th align="right">VibeSys</th>
+<th align="right">Library</th>
+<th align="right">vs. seed</th>
+<th align="right">vs. library</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stack</td>
+<td>SPSC (1P/1C)</td>
+<td align="right">3.58</td>
+<td align="right"><strong>14.20</strong></td>
+<td align="right">4.05</td>
+<td align="right">4.0×</td>
+<td align="right"><strong>3.5×</strong></td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>SPMC (1P/4C)</td>
+<td align="right">1.23</td>
+<td align="right"><strong>2.97</strong></td>
+<td align="right">2.67</td>
+<td align="right">2.4×</td>
+<td align="right">1.1×</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>MPSC (4P/1C)</td>
+<td align="right">1.02</td>
+<td align="right"><strong>3.05</strong></td>
+<td align="right">3.14</td>
+<td align="right">3.0×</td>
+<td align="right">0.97×</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>MPMC (4P/4C)</td>
+<td align="right">1.73</td>
+<td align="right"><strong>3.41</strong></td>
+<td align="right">3.07</td>
+<td align="right">2.0×</td>
+<td align="right">1.1×</td>
+</tr>
+<tr>
+<td>Unordered map</td>
+<td>Single writer, 3 readers</td>
+<td align="right">2.51</td>
+<td align="right"><strong>14.57</strong></td>
+<td align="right">18.03</td>
+<td align="right">5.8×</td>
+<td align="right">0.81×</td>
+</tr>
+<tr>
+<td>Unordered map</td>
+<td>Multi-writer (70/20/10 get/put/remove)</td>
+<td align="right">2.39</td>
+<td align="right"><strong>14.83</strong></td>
+<td align="right">13.09</td>
+<td align="right">6.2×</td>
+<td align="right">1.1×</td>
+</tr>
+<tr>
+<td>Ordered map</td>
+<td>Single writer, 3 readers</td>
+<td align="right">2.13</td>
+<td align="right"><strong>3.57</strong></td>
+<td align="right">5.81</td>
+<td align="right">1.7×</td>
+<td align="right">0.61×</td>
+</tr>
+<tr>
+<td>Ordered map</td>
+<td>Range-heavy (50% range, 25% successor)</td>
+<td align="right">0.98</td>
+<td align="right"><strong>4.66</strong></td>
+<td align="right">1.89</td>
+<td align="right">4.8×</td>
+<td align="right"><strong>2.5×</strong></td>
+</tr>
+<tr>
+<td>Ordered map</td>
+<td>Point-heavy (50/35/15 get/put/remove)</td>
+<td align="right">2.02</td>
+<td align="right"><strong>10.57</strong></td>
+<td align="right">8.96</td>
+<td align="right">5.2×</td>
+<td align="right">1.2×</td>
+</tr>
+</tbody></table></div>
+<p>The library is Boost.Lockfree <code>stack</code> for stacks, oneTBB <code>concurrent_hash_map</code> for the unordered map and oneTBB <code>concurrent_map</code> for the ordered map. All nine runs had 3 rounds and used <code>gpt-5.6-luna</code> at <code>xhigh</code>.</p>
+<p><strong>Priority queues.</strong> These runs report the framework&#39;s in-loop measurement for each round, in million operations per second. The table shows the best round that passed the correctness gate.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th align="right">3 rounds, default effort</th>
+<th align="right">8 rounds, <code>xhigh</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPSC (1P/1C)</td>
+<td align="right">3.55 (round 3)</td>
+<td align="right">no run</td>
+</tr>
+<tr>
+<td>SPMC (1P/4C)</td>
+<td align="right">1.84 (round 1)</td>
+<td align="right"><strong>4.91</strong> (round 7)</td>
+</tr>
+<tr>
+<td>MPSC (4P/1C)</td>
+<td align="right"><strong>1.81</strong> (round 3)</td>
+<td align="right">1.72 (round 7)</td>
+</tr>
+<tr>
+<td>MPMC (4P/4C)</td>
+<td align="right">0.80 (round 3)</td>
+<td align="right"><strong>6.18</strong> (round 7)</td>
+</tr>
+</tbody></table></div>
+<p>The 8-round runs ended well ahead on SPMC (2.7×) and MPMC (7.7×), and level on MPSC. They also changed two things at once, round count and reasoning effort, so the table cannot separate the two. The priority-queue repos do not include a back-to-back seed or library re-measurement. Judges&#39; side-by-side runs of the seed varied from 0.29 to 1.25 M ops/s across runs, so we do not quote a speedup over the seed. For MPMC, the round-1 judge measured the seed at 0.71 to 0.75 M ops/s.</p>
+<h2 id="how-the-agents-got-there">How the agents got there</h2>
+<ol>
+<li><strong>SPSC stack: no atomic read-modify-writes.</strong> The producer and consumer pass slot indices through two single-producer rings, one for published slots and one for reclaimed ones, using only acquire/release loads and stores. The consumer keeps a private LIFO of the indices it has seen. Payloads live in a preallocated slot arena.</li>
+<li><strong>Other stacks: arenas and Treiber stacks.</strong> MPSC and MPMC use two version-tagged Treiber stacks over a preallocated arena, one for free nodes and one for published items. SPMC uses an array with an atomic <code>top</code>, with the single producer publishing by one CAS.</li>
+<li><strong>Unordered maps: lock striping, sized to the mix.</strong> The single-writer map uses 64 <code>RwLock&lt;HashMap&gt;</code> shards so readers share a shard. The multi-writer map uses 16 <code>Mutex&lt;HashMap&gt;</code> shards (four per client), routed by an FNV hash.</li>
+<li><strong>Ordered maps: shard for the operations that are scored.</strong> The range-heavy map partitions keys into 16 ordered <code>RwLock&lt;BTreeMap&gt;</code> shards by the high nibble of the first byte, so a range scan touches one or two. The point-heavy map hashes into 16 <code>RwLock&lt;HashMap&gt;</code> shards and answers ordered queries by scanning every shard and sorting. The single-writer map only swapped the global <code>Mutex</code> for an <code>RwLock</code>.</li>
+<li><strong>SPSC priority queue: exchange indices, heap on one side.</strong> Free-slot and publication index rings between the two threads, with the consumer draining published indices into a private binary min-heap.</li>
+<li><strong>MPMC priority queue: storage first, then the lock.</strong> The 3-round run moved to per-producer heaps with atomic capacity reservation and published per-producer minimums. The 8-round run built a preallocated slot pool with inline 8-byte payloads. Its largest jump, from 2.19 to 6.18 M ops/s in round 7, changed only the lock: an immediate acquire CAS, bounded spinning, then yielding to the scheduler.</li>
+</ol>
+<h2 id="insights">Insights</h2>
+<ul>
+<li><strong>The pattern decides the design.</strong> The same three structures ended up as lock-free rings, Treiber stacks, striped hash maps and range-partitioned trees, depending on the thread mix and operation ratio.</li>
+<li><strong>Generic libraries still win some cases.</strong> oneTBB stayed ahead on both single-writer/multi-reader maps (0.81× and 0.61×). In three rounds the agents stopped at sharded or reader-writer locks there, not lock-free reads.</li>
+<li><strong>The judge catches what a short checker misses.</strong> In the MPMC 8-round run, a candidate passed all 100 linearizability trials, but the judge found that relaxed loads of a shard summary could let a dequeue return a non-minimum item, and rejected it. Four of the eight MPMC rounds failed the gate and were never benchmarked.</li>
+<li><strong>More rounds help, but the curve is not smooth.</strong> Per-round throughput rose and fell: in the 3-round SPMC priority-queue run, round 1 was the best and round 3 was lower. Four of the nine stack and map runs selected their round-1 candidate, because VibeSys keeps the best measured candidate, not the last one.</li>
+</ul>
+
+
+<h2 id="artifacts">Artifacts</h2>
+<ul class="uc-artifacts">
+<li>Stacks: <a href="https://github.com/vibesys-playground/stack-spsc-vibesys-20261001">SPSC</a>, <a href="https://github.com/vibesys-playground/stack-spmc-vibesys-20261001">SPMC</a>, <a href="https://github.com/vibesys-playground/stack-mpsc-vibesys-20261001">MPSC</a>, <a href="https://github.com/vibesys-playground/stack-mpmc-vibesys-20261001">MPMC</a> (public)</li>
+<li>Unordered maps: <a href="https://github.com/vibesys-playground/unordered-map-swmr-vibesys-20261001">single-writer/multi-reader</a>, <a href="https://github.com/vibesys-playground/unordered-map-mw-vibesys-20261001">multi-writer</a> (public)</li>
+<li>Ordered maps: <a href="https://github.com/vibesys-playground/ordered-map-swmr-vibesys-20261001">single-writer/multi-reader</a>, <a href="https://github.com/vibesys-playground/ordered-map-range-heavy-vibesys-20261001">range-heavy</a>, <a href="https://github.com/vibesys-playground/ordered-map-point-heavy-vibesys-20261001">point-heavy</a> (public)</li>
+<li>Priority queues, 3 rounds: <a href="https://github.com/vibesys-playground/prioqueue-spsc-luna-3r-20260806">SPSC</a>, <a href="https://github.com/vibesys-playground/prioqueue-spmc-luna-3r-20260806">SPMC</a>, <a href="https://github.com/vibesys-playground/prioqueue-mpsc-luna-3r-20260806">MPSC</a>, <a href="https://github.com/vibesys-playground/prioqueue-mpmc-luna-3r-20260806">MPMC</a> (public)</li>
+<li>Priority queues, 8 rounds: <a href="https://github.com/vibesys-playground/prioqueue-spmc-luna-xhigh-8r-20260806">SPMC</a>, <a href="https://github.com/vibesys-playground/prioqueue-mpsc-luna-xhigh-8r-20260806">MPSC</a>, <a href="https://github.com/vibesys-playground/prioqueue-mpmc-luna-xhigh-8r-20260806">MPMC</a> (public)</li>
+<li><a href="https://github.com/uw-syfi/vibesys">VibeSys source code</a></li>
+</ul>
+    </div>
+    <nav class="uc-pager" aria-label="More use cases"><a class="uc-prev" href="/use-cases/murmur-metal-megakernels/"><span>← Previous</span>Metal megakernels for speech encoding and diarization on a MacBook</a><a class="uc-next" href="/use-cases/microservices-kubernetes/"><span>Next →</span>Microservices on Kubernetes with correctness gates and OpenTelemetry</a></nav>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>VibeSys · SyFI Lab, University of Washington</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uw-syfi/vibesys">GitHub</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="https://docs.vibing.systems/">Docs</a>
+      <a href="https://arxiv.org/abs/2605.06068">Paper</a>
+      <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
