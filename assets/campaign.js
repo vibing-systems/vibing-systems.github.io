@@ -39,10 +39,10 @@
     animation;
   one('.orch').append(one('.controls'));
 
-  function seek(value) {
+  function seek(value, follow = true) {
     time = value;
     slider.value = time;
-    orch.dispatchEvent(new CustomEvent('campaignseek', { detail: time }));
+    orch.dispatchEvent(new CustomEvent('campaignseek', { detail: { time, follow } }));
   }
   function tick(now) {
     seek(Math.min(100, time + Math.min(now - last, 80) / 190));
@@ -59,6 +59,10 @@
     last = performance.now();
     animation = requestAnimationFrame(tick);
   }
+  // Let readers pan the timeline manually without fighting playback.
+  one('.orch-scroll').addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && playing) play(false);
+  });
   toggle.onclick = () => play(!playing);
   slider.oninput = () => {
     play(false);
@@ -157,8 +161,9 @@
       charts[i].querySelector('[aria-label="Replay animation"]').click();
     }
     play(false);
-    seek(reduced ? 100 : -7);
-    if (!reduced) startOnView.observe(orch);
+    orch.parentElement.scrollLeft = 0;
+    seek(reduced ? 100 : -7, false);
+    if (!reduced) startOnView.observe(one('.orch-scroll'));
   }
   dimensions.forEach((b, i) => (b.onclick = () => explain(i)));
   targets.forEach((b, i) => (b.onclick = () => select(i)));

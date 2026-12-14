@@ -301,7 +301,11 @@
         return from.map((v, i) => v + (to[i] - v) * p);
       }
 
-      function render(t) {
+      const viewport = orch.parentElement;
+      function render(t, follow = false) {
+        if (follow && viewport.scrollWidth > viewport.clientWidth) {
+          viewport.scrollLeft = X(t) / W * viewport.scrollWidth - viewport.clientWidth * 0.65;
+        }
         clipRect.setAttribute('width', t <= 0 ? 0 : X(t) + 4);
         head.setAttribute('transform', `translate(${X(t)},0)`);
         head.style.visibility = t > 0 && t < 100 ? 'visible' : 'hidden';
@@ -409,6 +413,7 @@
         return Math.max(0, Math.min(100, ((px - L) / PW) * 100));
       };
       hit.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType === 'touch') return;
         scrub = toT(ev);
         view.render(scrub);
         if (orch.hasAttribute('data-controlled')) orch.dispatchEvent(new CustomEvent('campaignhover', { detail: scrub }));
@@ -434,7 +439,7 @@
       // Let a campaign page keep the example in sync with its selected chart.
       orch.addEventListener('campaignselect', (event) => show(event.detail, false));
       orch.addEventListener('campaignseek', (event) => {
-        if (scrub === null) view.render(event.detail);
+        if (scrub === null) view.render(event.detail.time, event.detail.follow);
       });
     } else if (!reduceMotion) {
       const tick = (now) => {

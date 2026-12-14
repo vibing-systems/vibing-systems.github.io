@@ -169,14 +169,14 @@
 
     let lastW = this.plot.clientWidth;
     if ('ResizeObserver' in window) {
-      new ResizeObserver(() => {
+      new ResizeObserver(() => requestAnimationFrame(() => {
         const w = this.plot.clientWidth;
         if (Math.abs(w - lastW) > 4) {
           lastW = w;
           this.render();
           this.update(this.cx, true);
         }
-      }).observe(this.plot);
+      })).observe(this.plot);
     }
   }
 

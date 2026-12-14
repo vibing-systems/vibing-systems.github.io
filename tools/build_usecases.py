@@ -202,7 +202,7 @@ def page_index(cases):
             f"""      <a class="uc-card" href="{meta['slug']}/" data-tags="{tags}">
         <span class="uc-src">{esc(meta.get('source_label', ''))}</span>
         <div class="uc-metric"><b>{esc(meta['metric'])}</b><span>{esc(meta['metric_label'])}</span></div>
-        <h3>{esc(meta['title'])}</h3>
+        <h2>{esc(meta['title'])}</h2>
         <p>{esc(meta['card'])}</p>
         <div class="uc-tags">{tag_chips(meta, linked=False)}</div>
       </a>"""

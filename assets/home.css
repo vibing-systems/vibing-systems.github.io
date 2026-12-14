@@ -567,14 +567,26 @@ h2 {
     font-size: 14px;
     overflow-wrap: anywhere;
   }
-  .hc-readout {
-    flex-basis: 100%;
+  #campaign .hc-head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: auto auto 2.8em;
+    gap: 4px 6px;
+    font-size: 13px;
   }
-  .hc-head {
-    flex-wrap: wrap;
-    gap: 7px;
-    min-height: 115px;
+  #campaign .hc-readout { display: contents; }
+  #campaign .hc-k { grid-area: 1 / 1; }
+  #campaign .hc-num { grid-area: 2 / 1; }
+  #campaign .hc-x { display: none; }
+  #campaign .hc-pill { grid-area: 3 / 1 / 4 / -1; }
+  #campaign .hc-replay {
+    grid-row: 1 / 3;
+    padding: 6px 8px;
+    min-height: 38px;
+    align-self: center;
   }
+  #campaign .hc-replay:last-child { grid-column: 3; }
+  #campaign .hc-replay svg { display: none; }
   .hc {
     padding-top: 12px;
   }
@@ -598,9 +610,13 @@ h2 {
 }
 
 @media (max-width: 640px) {
+  .orch { grid-template-columns: minmax(0, 1fr); }
   .orch-cmd code {
     white-space: normal;
     overflow-wrap: anywhere;
+    font-size: 12px;
+    min-height: 46px;
+    line-height: 1.25;
   }
 }
 #try .panel,
@@ -1315,22 +1331,6 @@ h2 {
     }
   }
 }
-@media (max-width: 540px) {
-  :root[data-mode='light'] #campaign .hc-head {
-    align-items: start;
-    min-height: 0;
-  }
-  :root[data-mode='light'] #campaign .hc-readout {
-    flex-basis: 60%;
-  }
-  :root[data-mode='light'] #campaign .hc-replay {
-    margin-top: 14px;
-  }
-  :root[data-mode='light'] #campaign .hc-pill {
-    font-size: 12px;
-  }
-}
-
 /* Link agent skills to setup and hardware to published runs. */
 .compatibility {
   display: grid;
@@ -1599,4 +1599,45 @@ h2 {
     width: auto;
     height: auto;
   }
+}
+
+@media (max-width: 760px) {
+  #try .tabs {
+    justify-content: space-between;
+    gap: 0;
+    margin-bottom: 22px;
+  }
+  #try .tabs button {
+    padding-inline: 6px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #try .tabs .pill { font-size: 9px; padding: 3px; }
+  #try .term:has(.copy), .paper .term { padding-top: 50px; }
+  #try .term:has(.copy) pre, .paper .term pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  #panel-cli .term[role="region"] pre { font-size: 12px; }
+  .win-main { grid-template-columns: minmax(0, 1fr); padding: 14px 12px; }
+  .win-tabs { flex-wrap: wrap; }
+  .win-tabs span { padding: 4px 5px; }
+  .win-tiles .tile { padding: 10px 8px; min-width: 0; }
+  .idea { overflow-wrap: anywhere; }
+  .copy, .controls button { min-height: 36px; }
+  .controls { gap: 8px; }
+  .controls input[type='range'] { height: 36px; margin: 0; }
+  .run-links a, .finding a { display: inline-flex; align-items: center; min-height: 32px; }
+  .run-strip { height: 40px; }
+  .run-strip svg { top: 8px; }
+  .stack-map button { min-height: 36px; }
+  .agent-choice button, .brand-group a { min-height: 36px; }
+  .agent-choice { row-gap: 4px; }
+  #orch { min-width: 960px; }
+  .orch-scroll { overscroll-behavior-x: contain; }
+}
+@media (max-width: 370px) {
+  #try .tabs button { font-size: 13px; padding-inline: 3px; }
+  #campaign .hc-val { font-size: 26px; }
 }

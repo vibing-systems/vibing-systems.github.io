@@ -642,7 +642,7 @@
     let inst = build(root, cfg, key, 0);
     if (!inst || !('ResizeObserver' in window)) return;
     let lastW = root.clientWidth;
-    new ResizeObserver(() => {
+    new ResizeObserver(() => requestAnimationFrame(() => {
       const w = root.clientWidth;
       if (w === lastW) return;
       lastW = w;
@@ -652,7 +652,7 @@
         inst.dispose();
         inst = build(root, cfg, key, i);
       } else inst.refit();
-    }).observe(root);
+    })).observe(root);
   }
 
   function init() {
