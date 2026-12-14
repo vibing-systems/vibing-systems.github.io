@@ -55,11 +55,14 @@
     min-height: 3lh;
   }
 }
+#changes .section-intro {
+  max-width: none;
+  margin-bottom: 28px;
+}
 .engine-changes {
   display: grid;
   grid-template-columns: 38% minmax(0, 1fr);
   column-gap: 5%;
-  margin-top: 28px;
   align-items: start;
 }
 #changes .switch {
@@ -480,11 +483,24 @@ h2 {
   border-top: 1px solid var(--line);
   background: none;
   padding-inline: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.people .person b {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+.people .person:is(:hover, :focus-visible) b {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 .people .avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
   border-radius: 3px;
-  color: var(--accent);
-  font-size: 14px;
 }
 #blog,
 #people {
@@ -1378,34 +1394,20 @@ h2 {
   }
 }
 
-.campaign-header {
+#serving-title {
   grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: 23% 1fr;
-  align-items: baseline;
-  gap: 3%;
   border-top: 1px solid var(--line);
   padding: 26px 0 10px;
-}
-.campaign-header h2 {
   margin: 0;
   font-size: clamp(24px, 2.4vw, 33px);
   line-height: 1.16;
 }
 #campaign .switch {
   border-top: 0;
-  padding-left: 26%;
 }
 @media (max-width: 980px) {
-  .campaign-header {
-    display: block;
+  #serving-title {
     padding: 22px 0 6px;
-  }
-  .campaign-header h2 {
-    margin-top: 7px;
-  }
-  #campaign .switch {
-    padding-left: 0;
   }
 }
 #blog .post {

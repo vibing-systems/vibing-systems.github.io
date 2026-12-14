@@ -2,7 +2,7 @@
 layout: post
 title: "Let AI Agents Write Your Serving Stack with VibeServe"
 date: 2026-05-12
-author: "Keisuke Kamahori, Shihang Vic Li, Simon Peter, Baris Kasikci"
+author: "Keisuke Kamahori, Shihang (Vic) Li, Simon Peter, Baris Kasikci"
 excerpt: "We present VibeServe, a multi-agent system that synthesizes a complete LLM serving runtime end-to-end, specialized to a user-specified model, hardware, and workload."
 tags: [research, inference, agents]
 ---
