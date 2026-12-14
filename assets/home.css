@@ -456,7 +456,6 @@ h2 {
 }
 #try .tabs {
   max-width: 100%;
-  overflow: auto;
 }
 #try .tabs button {
   white-space: nowrap;

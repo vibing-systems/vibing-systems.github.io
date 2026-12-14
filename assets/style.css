@@ -361,14 +361,15 @@ a.case .what::after { content: " →"; color: var(--accent); }
 @media (max-width: 460px) { .cases { grid-template-columns: 1fr; } }
 
 /* ---------- Interfaces ---------- */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 32px; overflow-x: auto; }
+.tabs { display: flex; gap: 4px; box-shadow: inset 0 -1px var(--line); margin-bottom: 32px; overflow-x: auto; overflow-y: hidden; }
 .tabs button {
-  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
   padding: 12px 16px; font: 500 16px var(--sans); color: var(--muted); cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 8px;
 }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .tabs button:hover { color: var(--ink); }
+.tabs button:focus-visible { outline-offset: -3px; }
 .tabs .pill { font: 500 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
 [role="tabpanel"][hidden] { display: none; }
 
