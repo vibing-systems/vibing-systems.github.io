@@ -11,15 +11,15 @@
         ['Multi-turn chat', '1–192 sessions'],
       ],
       gain: '2.33×',
-      against: 'the goodput of ported and tuned SGLang',
+      against: 'goodput vs. tuned SGLang',
 
       slug: 'moe-serving-mi300a',
       deployment: 'Qwen3.5 on MI300A',
       examples: [
         [
           150,
-          'Which conversations should stay in memory?',
-          'Resuming a chat requires the KV cache and a 47 MiB snapshot of Qwen’s recurrent state. The agents changed which snapshots to evict.',
+          'Which chats stay cached?',
+          'Agents changed how Qwen evicts 47 MiB state snapshots between turns.',
           'State saved at a conversation boundary',
           'Attention layers · grows with context',
           ['KV₁', 'KV₂', 'KV₃', 'KV₄'],
@@ -28,8 +28,8 @@
         ],
         [
           31,
-          'Combining results across four GPUs',
-          'Each GPU reads the other three partial results and computes the sum locally in one step.',
+          'One-step all-reduce',
+          'Each GPU reads its peers’ partial sums and adds them locally.',
           'All-reduce · example values',
           'Each GPU starts with a partial sum',
           ['GPU 0 · 3', 'GPU 1 · 1', 'GPU 2 · 4', 'GPU 3 · 2'],
@@ -38,8 +38,8 @@
         ],
         [
           76,
-          'Can a follow-up fit in the next decode step?',
-          'A follow-up often adds just five tokens. Processing them alongside other chats’ decode steps raised goodput by 9.6%.',
+          'A five-token follow-up',
+          'Folding short prompts into the next decode step raised goodput 9.6%.',
           'Chat scheduling · illustrative steps',
           'Separate step for the new prompt',
           ['Decode', '-5 new tokens', 'Decode'],
@@ -55,7 +55,7 @@
         ['64 concurrent requests', '1k input · 1k output tokens'],
       ],
       gain: '4.4×',
-      against: 'the throughput of the first working engine',
+      against: 'throughput vs. the first engine',
 
       slug: 'qwen38-27b-trainium2',
       deployment: 'Qwen3.8 on Trainium2',
@@ -63,7 +63,7 @@
         [
           13,
           'Updating the recurrent state',
-          'An early kernel changed one token and failed review. By round 13, the faster kernel matched the reference bit for bit.',
+          'One wrong token failed review. Round 13 matched the reference exactly.',
           'State traffic per layer group · GB, approximate',
           'About 1.1 GB moved',
           ['0.28', '0.28', '0.28', '0.28'],
@@ -72,8 +72,8 @@
         ],
         [
           14,
-          'The transpose took longer than attention',
-          'A custom Trainium kernel skipped the KV cache transpose, raising throughput by 27%.',
+          'Skipping the transpose',
+          'Reading the KV cache directly raised throughput 27%.',
           'Original attention step · each block is 0.25 ms',
           'Rearrange the cache · 1 ms',
           ['-0.25', '-0.25', '-0.25', '-0.25'],
@@ -83,7 +83,7 @@
         [
           3,
           'Why check all 64 slots?',
-          'On Trainium2, masking 64 slots took a third as long as copying one by index.',
+          'Masking all slots took a third of the time.',
           'State update time per prefill layer group',
           'Copy one indexed slot · 57 ms',
           ['-19 ms', '-19 ms', '-19 ms'],

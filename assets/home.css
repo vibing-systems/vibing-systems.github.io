@@ -1423,14 +1423,6 @@ h2 {
   border-top: 1px solid var(--line);
   padding: 26px 0 10px;
 }
-.campaign-header p {
-  margin: 8px 0 0;
-  max-width: 62ch;
-  font-size: 17px;
-  line-height: 1.45;
-  color: var(--muted);
-  text-wrap: pretty;
-}
 .campaign-header h2 {
   margin: 0;
   font-size: clamp(24px, 2.4vw, 33px);
@@ -1452,9 +1444,11 @@ h2 {
     padding-left: 0;
   }
 }
-@media(min-width:951px) {
-  .brand-group.hardware {justify-content:flex-end}
+@media (min-width: 951px) {
+  .brand-group.hardware {
+    justify-content: flex-end;
+  }
 }
-@media(max-width:760px) {
-  .campaign-header p {font-size:16px}
+#blog .post {
+  grid-template-rows: auto auto 1fr auto;
 }

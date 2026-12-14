@@ -48,7 +48,7 @@
     <div class="opening">
       <h1>General-purpose systems <em>leave performance on the table.</em></h1>
       <div>
-        <p>VibeSys agents specialize your software stack for your applications, hardware, and workloads, from distributed services down to individual kernels.</p>
+        <p>From distributed services to GPU kernels, VibeSys agents specialize your stack for your hardware and workloads.</p>
         <div class="btns">
           <a class="btn primary" href="#try">Try VibeSys →</a>
           <a href="#more">Explore the stack ↓</a>
@@ -73,11 +73,8 @@
     <div id="results"></div>
     <div id="campaign" role="region" aria-labelledby="serving-title">
       <div class="campaign-header">
-        <span class="eyebrow chapter"><span>01</span>LLM serving</span>
-        <div>
-          <h2 id="serving-title">How much performance?</h2>
-          <p>We asked VibeSys to build an LLM serving engine for one model, one hardware configuration, and one workload.</p>
-        </div>
+        <span class="eyebrow chapter"><span>01</span>LLM serving engines</span>
+        <h2 id="serving-title">How much can specialization recover?</h2>
       </div>
       <div class="switch" role="group" aria-label="Serving experiment">
         <button aria-pressed="true">AMD MI300A</button>
@@ -96,7 +93,7 @@
   <div class="wrap">
     <div class="story">
       <div><span class="eyebrow chapter"><span>02</span><span data-deployment>Qwen3.5 on MI300A</span></span><h2>How did we get there?</h2></div>
-      <p>Each step up the chart marks a new best. Agents profile the engine, test changes in parallel, and build on the fastest version that passes the checks.</p>
+      <p>Agents test changes in parallel. The fastest version that passes your checks starts the next round.</p>
     </div>
     <div class="loop orch-loop" aria-label="How VibeSys turns your inputs into a bespoke system">
       <figure class="orch">
@@ -139,8 +136,8 @@
       <button id="restart" type="button">Replay</button>
     </div>
     <details class="method">
-      <summary>How VibeSys checks a change</summary>
-      <p>You supply a benchmark and correctness checks. Workers can edit the candidate code, but the evaluation inputs stay read-only. After review, VibeSys runs the official benchmark and records the result in Git.</p>
+      <summary>How checks work</summary>
+      <p>Workers can’t edit your tests. An independent judge reviews each change before benchmarking.</p>
     <div class="cfig how-fig" data-fig="architecture" data-name="VibeSys"><img src="assets/img/architecture.png" alt="VibeSys architecture: user input (model, hardware, workload) feeds an outer loop (search policy and search state) that hands a base commit and task to an inner loop of implementer, accuracy judge, and performance evaluator agents, supported by a skills library and execution environment, producing a bespoke serving system." loading="lazy"></div>
     </details>
   </div>
@@ -149,13 +146,13 @@
   <div id="what"></div>
   <div class="wrap">
     <span class="eyebrow chapter"><span>03</span><span data-deployment>Qwen3.5 on MI300A</span></span>
-    <h2 id="question">What can a specialized engine do differently?</h2>
+    <h2 id="question">What changed in the engine?</h2>
     <div class="switch" role="group" aria-label="Specialization example">
       <button>Model</button><button>Hardware</button><button>Workload</button>
     </div>
     <div id="decision"></div>
     <details class="method">
-      <summary>See how the engine changes for chat, code editing, and Trainium</summary>
+      <summary>Explore three engine designs</summary>
       <div class="print"></div>
     </details>
     <div class="links">
@@ -168,8 +165,8 @@
 <section id="more">
   <div class="wrap">
     <span class="eyebrow chapter"><span>04</span>The full stack</span>
-    <h2>The same opportunity exists throughout the datacenter.</h2>
-    <p class="stack-intro">The serving engine is one stop on a request’s path. Follow a chat message from the load balancer to the GPU. At each layer, knowing the workload can change how you write the code.</p>
+    <h2>Where else can specialization help?</h2>
+    <p class="stack-intro">Follow a chat request from load balancer to GPU.</p>
     <div class="stack-layout">
       <figure class="stack-map">
         <svg viewBox="0 0 480 468" role="img" aria-labelledby="stack-title stack-desc">
@@ -234,12 +231,12 @@
         <figcaption>Illustrative request path <button type="button" aria-label="Pause request animation">Pause</button></figcaption>
       </figure>
       <div class="stack-studies">
-        <p>Each linked experiment measures a different part of the stack.</p>
-        <a data-layer="service" href="/use-cases/microservices-kubernetes/"><b>01</b><span>Microservices ↗<small>Agents used traces to find slow service code. Train Ticket handled 29.8% more operations per second on the same Kubernetes cluster.</small></span></a>
-        <a data-layer="structures" href="/use-cases/concurrent-data-structures/"><b>02</b><span>Concurrent data structures ↗<small>How often do threads read, write, or compete for the same key? Agents rebuilt maps and queues for specific access patterns.</small></span></a>
-        <a data-layer="engine" href="/use-cases/moe-serving-mi300a/"><b>03</b><span>LLM serving ↗<small>On four MI300As, scheduling short follow-ups alongside ongoing chats improved Qwen’s goodput by 9.6%.</small></span></a>
-        <a data-layer="kernel" href="/blog/2026-11-30-megakernels/"><b>04</b><span>Megakernels ↗<small>For single-request decoding, agents fused a full inference step into one kernel launch.</small></span></a>
-        <p class="stack-next">Other targets include load balancing, RPC serialization, database queries, and storage I/O.</p>
+        <p>Benchmarks by layer</p>
+        <a data-layer="service" href="/use-cases/microservices-kubernetes/"><b>01</b><span>Microservices ↗<small>Train Ticket handled 29.8% more operations per second on the same cluster.</small></span></a>
+        <a data-layer="structures" href="/use-cases/concurrent-data-structures/"><b>02</b><span>Concurrent data structures ↗<small>Maps and queues tailored to access patterns.</small></span></a>
+        <a data-layer="engine" href="/use-cases/moe-serving-mi300a/"><b>03</b><span>LLM serving ↗<small>Batching follow-ups with ongoing chats raised goodput 9.6%.</small></span></a>
+        <a data-layer="kernel" href="/blog/2026-11-30-megakernels/"><b>04</b><span>Megakernels ↗<small>A full decode step in one kernel launch.</small></span></a>
+        <p class="stack-next">Other targets include routing, RPCs, databases, and storage.</p>
       </div>
     </div>
   </div>
@@ -250,7 +247,7 @@
     <div class="section-head">
       <span class="eyebrow chapter"><span>05</span>Get started</span>
       <h2>What would you specialize?</h2>
-      <p>Bring a system, a benchmark, and a way to check correctness.</p>
+      <p>Bring a benchmark and correctness checks.</p>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Interfaces">
@@ -269,46 +266,45 @@
             <button type="button" data-agent="other" aria-controls="install-other" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h6"/></svg>Other agents</button>
           </div>
           <div class="step" id="install-claude" data-install="claude">
-            <h3>Install the Claude Code plugins</h3>
+            <h3>Install the plugins</h3>
             <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>claude plugin marketplace add uw-syfi/vibesys
 <span class="p">$ </span>claude plugin install vibesys@vibesys
 <span class="p">$ </span>claude plugin install vibesys-llm-serving@vibesys</pre></div>
-            <p>Claude Code supports the full optimization loop. This example adds the serving plugin.</p>
+            <p>Full optimization loop supported.</p>
           </div>
           <div class="step" id="install-codex" data-install="codex" hidden>
-            <h3>Install the Codex plugins</h3>
+            <h3>Install the plugins</h3>
             <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>codex plugin marketplace add uw-syfi/vibesys
 <span class="p">$ </span>codex plugin add vibesys@vibesys
 <span class="p">$ </span>codex plugin add vibesys-llm-serving@vibesys</pre></div>
-            <p>Codex supports domain skills. The full optimization loop is untested end to end in Codex.</p>
+            <p>Domain skills supported. Full loop untested in Codex.</p>
           </div>
           <div class="step" id="install-other" data-install="other" hidden>
-            <h3>Install the serving skill with npx</h3>
+            <h3>Install the serving skill</h3>
             <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>npx skills add uw-syfi/vibesys/skills --skill serving-systems</pre></div>
-            <p>Choose your coding agent during installation. The full optimization loop requires an agent-specific harness.</p>
+            <p>Choose your agent during installation. The full loop needs an agent-specific harness.</p>
             <details class="agent-example">
               <summary><img src="/assets/brands/opencode.svg" alt="">OpenCode example</summary>
               <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>npx skills add uw-syfi/vibesys/skills --skill serving-systems --agent opencode</pre></div>
             </details>
           </div>
           <div class="step" id="plugin-task">
-            <h3>Describe the task, then optimize</h3>
+            <h3>Define and run your task</h3>
             <div class="term"><button class="copy" type="button">Copy</button><pre>/vibesys:create-task
 /vibesys:optimize &lt;task&gt;</pre></div>
-            <p>Define what to optimize and what must stay correct. VibeSys validates the task, then tests changes against your benchmark.</p>
           </div>
-          <a href="https://github.com/uw-syfi/vibesys/blob/main/skills/README.md#install">Installation guide and other agents ↗</a>
+          <a href="https://github.com/uw-syfi/vibesys/blob/main/skills/README.md#install">Installation guide ↗</a>
         </div>
         <div>
-          <h3 style="font-size:17px;margin-bottom:14px">Plugins in the marketplace</h3>
+          <h3 style="font-size:17px;margin-bottom:14px">Available plugins</h3>
           <div class="plugins">
-            <div class="plugin core"><code>vibesys</code><span>The optimization loop: create tasks, plan hypotheses, implement, measure, judge, combine, and report progress. Install first.</span></div>
-            <div class="plugin"><code>vibesys-llm-serving</code><span>Serving-system knowledge distilled from existing engines and the literature.</span></div>
-            <div class="plugin"><code>vibesys-kernels-cuda</code><span>Correct, fast CUDA kernels, with Nsight Compute and timeline analysis.</span></div>
-            <div class="plugin"><code>vibesys-kernels-rocm</code><span>Correct, fast ROCm kernels, with rocprof analysis.</span></div>
-            <div class="plugin"><code>vibesys-kernels-trainium</code><span>Trainium kernels with the Neuron NKI pack: writing, debugging, profiling.</span></div>
-            <div class="plugin"><code>vibesys-database</code><span>Tokio runtime diagnosis for databases and other Tokio services (dial9).</span></div>
-            <div class="plugin"><code>vibesys-microservices</code><span>Microservice and custom-RPC optimization, with Tokio tracing.</span></div>
+            <div class="plugin core"><code>vibesys</code><span>Core loop. Install first.</span></div>
+            <div class="plugin"><code>vibesys-llm-serving</code><span>LLM serving engines</span></div>
+            <div class="plugin"><code>vibesys-kernels-cuda</code><span>CUDA and Nsight Compute</span></div>
+            <div class="plugin"><code>vibesys-kernels-rocm</code><span>ROCm and rocprof</span></div>
+            <div class="plugin"><code>vibesys-kernels-trainium</code><span>Trainium kernels with NKI</span></div>
+            <div class="plugin"><code>vibesys-database</code><span>Tokio profiling with dial9</span></div>
+            <div class="plugin"><code>vibesys-microservices</code><span>Microservices and RPCs</span></div>
           </div>
         </div>
       </div>
@@ -349,20 +345,20 @@
               </div>
             </div>
           </div>
-          <p class="mock-cap">Illustration of a run view, modeled on the MI300A run.</p>
+          <p class="mock-cap">MI300A run preview</p>
         </div>
         <div>
           <ul class="feature-list">
-            <li><strong>Watch runs live</strong>The best value over time, every idea tried with its verdict, a timeline of agents, and token usage.</li>
-            <li><strong>Steer mid-run</strong>Send guidance to the planner, pause, resume, or run again from where you left off.</li>
-            <li><strong>Run anywhere</strong>Drive runs on this machine or on remote hosts over SSH, each from its own Machines entry.</li>
-            <li><strong>Pick your agents</strong>Choose Claude Code or Codex models for each role: planner, implementer, judge, profiler.</li>
+            <li>Track results, verdicts, and token usage.</li>
+            <li>Steer the planner or pause a run.</li>
+            <li>Run locally or over SSH.</li>
+            <li>Choose models for each agent role.</li>
           </ul>
           <div class="step plain" style="margin-top:28px">
             <h3>Build from source</h3>
             <div class="term"><button class="copy" type="button">Copy</button><pre><span class="p">$ </span>./support/repoctl/repoctl doctor
 <span class="p">$ </span>./support/repoctl/repoctl dev</pre></div>
-            <p>Packaged downloads are coming. See the <a href="https://github.com/uw-syfi/vibesys/blob/main/docs/contributing/desktop-development.md">desktop development guide</a>.</p>
+            <p><a href="https://github.com/uw-syfi/vibesys/blob/main/docs/contributing/desktop-development.md">Desktop development guide ↗</a></p>
           </div>
         </div>
       </div>
@@ -373,7 +369,7 @@
       <div class="panel">
         <div class="steps">
           <div class="step">
-            <h3>Define a task in your repository</h3>
+            <h3>Define a task</h3>
             <div class="term"><pre><span class="c">project/</span>
 ├─ .vibesys/tasks/latency/
 │  ├─ OBJECTIVE.md          <span class="c"># what to optimize</span>
@@ -392,9 +388,9 @@
         </div>
         <div>
           <ul class="feature-list">
-            <li><strong>Your branch stays untouched</strong>Candidates are committed on a <code>vibesys-runs/&lt;run-id&gt;</code> branch. Merge it to keep the winner.</li>
-            <li><strong>Evaluate where the hardware is</strong>The agent runs in a local container; evaluation runs on Docker, Modal, SkyPilot, Slurm, or Apple Silicon.</li>
-            <li><strong>Resumable and auditable</strong>Each round is recorded in git and a framework-owned audit. Only judge-approved candidates get official results.</li>
+            <li>Review changes on <code>vibesys-runs/&lt;run-id&gt;</code> before merging.</li>
+            <li>Evaluate on Docker, Modal, SkyPilot, Slurm, or Apple Silicon.</li>
+            <li>Resume a run with each round recorded in Git.</li>
           </ul>
           <p style="margin-top:24px"><a class="btn" href="https://docs.vibing.systems/docs/running-vibesys">Running VibeSys guide →</a></p>
         </div>
@@ -408,33 +404,30 @@
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow chapter"><span>06</span>Blog</span>
-      <h2>From the blog</h2>
+      <h2>Engineering notes</h2>
     </div>
     <!-- To add a post: copy one <a class="post"> block. Newest first; keep the three newest. -->
     <div class="posts">
       <a class="post" href="blog/2026-11-30-megakernels/">
         <div class="thumb"><img src="blog/2026-11-30-megakernels/img/results.png" alt="" loading="lazy"></div>
         <time datetime="2026-11-30">Nov 30, 2026</time>
-        <h3>Democratizing megakernels for any workload with VibeSys</h3>
-        <p>Agents wrote single-launch megakernels for six workloads, beating the best non-agent baselines by 1.69× on NVIDIA B300, 2.20× on AMD MI350X and 1.65× on AWS Trainium2.</p>
+        <h3>Megakernels across six workloads and three chips</h3>
         <span class="src">Read →</span>
       </a>
       <a class="post" href="blog/2026-11-04-vibesys-trainium/">
         <div class="thumb"><img src="assets/img/qwen38-27b-trainium2.png" alt="" loading="lazy"></div>
         <time datetime="2026-11-04">Nov 4, 2026</time>
-        <h3>VibeSys on Trainium: agents build and tune Qwen3.8 serving engines on AWS Trainium2</h3>
-        <p>On one chip, agents wrote a Qwen3.8-27B engine and raised it from 195 to 861 tok/s. On a 16-chip node, a Qwen3.8-Flash-Next engine got 3.1× faster.</p>
+        <h3>Qwen3.8 on one and 16 Trainium2 chips</h3>
         <span class="src">Read →</span>
       </a>
       <a class="post" href="blog/2026-10-08-qwen35-mi300a/">
         <div class="thumb"><img src="assets/img/qwen35-397b-mi300a.png" alt="" loading="lazy"></div>
         <time datetime="2026-10-08">Oct 8, 2026</time>
-        <h3>VibeSys builds a Qwen3.5-397B engine on MI300A, 2.3× tuned SGLang</h3>
-        <p>No human wrote engine code. In 105 hours, agents took a PyTorch baseline from 12.8 to 2,242 tok/s of goodput on multi-turn chat.</p>
+        <h3>Serving Qwen3.5-397B on four MI300As</h3>
         <span class="src">Read →</span>
       </a>
     </div>
-    <p class="all-posts"><a href="blog/">All posts →</a> <span class="muted">· Cross-posted from the <a href="https://syfi.cs.washington.edu/blog/">SyFI Lab blog</a></span></p>
+    <p class="all-posts"><a href="blog/">All posts →</a></p>
   </div>
 </section>
 
@@ -451,7 +444,6 @@
         <span class="venue">arXiv 2605.06068 · May 2026</span>
         <h3>VibeServe: Can AI Agents Build Bespoke LLM Serving Systems?</h3>
         <p class="authors">Keisuke Kamahori, Shihang Li, Simon Peter, Baris Kasikci</p>
-        <p class="abstract">VibeServe was our first study of specialization in LLM serving. Across six cases, agent-built engines matched vLLM and SGLang on Llama 3.1 on H100 and achieved speedups of 1.69× to 6.27× on less common deployments.</p>
         <div class="btns">
           <a class="btn" href="https://arxiv.org/abs/2605.06068">arXiv</a>
           <a class="btn" href="https://arxiv.org/pdf/2605.06068">PDF</a>
@@ -483,12 +475,12 @@
       <h2>Built at the UW SyFI Lab</h2>
     </div>
     <div class="people">
-      <div class="person"><div class="avatar">KK</div><b>Keisuke Kamahori</b><span>University of Washington</span></div>
-      <div class="person"><div class="avatar">SL</div><b>Shihang Li</b><span>University of Washington</span></div>
-      <div class="person"><div class="avatar">SP</div><b>Simon Peter</b><span>University of Washington</span></div>
-      <div class="person"><div class="avatar">BK</div><b>Baris Kasikci</b><span>University of Washington</span></div>
+      <div class="person"><div class="avatar">KK</div><b>Keisuke Kamahori</b></div>
+      <div class="person"><div class="avatar">SL</div><b>Shihang Li</b></div>
+      <div class="person"><div class="avatar">SP</div><b>Simon Peter</b></div>
+      <div class="person"><div class="avatar">BK</div><b>Baris Kasikci</b></div>
     </div>
-    <p class="people-foot">With many more <a href="https://github.com/uw-syfi/vibesys/graphs/contributors">contributors on GitHub</a>. Learn more about the <a href="https://syfi.cs.washington.edu/">SyFI Lab</a>.</p>
+    <p class="people-foot"><a href="https://github.com/uw-syfi/vibesys/graphs/contributors">All contributors ↗</a> · <a href="https://syfi.cs.washington.edu/">SyFI Lab ↗</a></p>
   </div>
 </section>
 

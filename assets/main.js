@@ -104,17 +104,17 @@
   const ROLE = ['prof', 'work', 'work', 'work', 'merge', 'judge'];
   const LANE_NAMES = ['profiler', 'worker', 'worker', 'worker', 'combiner', 'judge'];
   const EVENTS = [
-    [-99, 'You run one command. From there, the lead agent plans the work and decides what to keep. It never edits code.'],
-    [2, 'A worker builds the first working version from your starting point.'],
-    [13, 'A profiler measures where the time goes, phase by phase.'],
-    [23, 'The lead splits the work. Each worker speeds up one phase in its own git worktree.'],
-    [48, 'A combiner glues the accepted parts onto the current best.'],
-    [57, 'A judge that did not write the code reviews the diff and the measurements.'],
-    [64, 'Promoted: the result branch gets faster. The profiler maps the new bottlenecks.'],
-    [73, 'The next round starts from the new best.'],
-    [87, 'One part misses its predicted gain, so the lead parks it for later.'],
-    [90, 'The two accepted parts are glued and judged again.'],
-    [98, 'Promoted again. Real runs keep going like this for hundreds of rounds.'],
+    [-99, 'The lead plans the search.'],
+    [2, 'A worker builds the first engine.'],
+    [13, 'The profiler times each phase.'],
+    [23, 'Workers optimize separate phases in parallel.'],
+    [48, 'The combiner merges the changes.'],
+    [57, 'An independent judge checks code and measurements.'],
+    [64, 'A new best. The profiler runs again.'],
+    [73, 'Workers tackle the next bottlenecks.'],
+    [87, 'One change falls short. The lead sets it aside.'],
+    [90, 'The judge reviews the combined changes.'],
+    [98, 'The faster engine becomes the next starting point.'],
   ];
 
   const field = (name) => document.querySelectorAll(`[data-field="${name}"]`);
