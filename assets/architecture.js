@@ -1,6 +1,7 @@
 // Illustrative serving and systems diagrams. Each tour pauses outside the viewport.
 (() => {
   const servingArt = document.querySelector('.print');
+  if (!servingArt) return;
   const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 
   // The three illustrations explain individual design changes. Benchmark values
@@ -355,8 +356,31 @@
   }
 
   drawServing();
+})();
+
+(() => {
 
   const map = document.querySelector('.stack-map svg');
+  // Each six-second request visits a different replica and its local session map.
+  const routes = map.querySelector('.routes');
+  const replicas = map.querySelectorAll('[data-layer="service"] rect');
+  routes.innerHTML = Array.from(replicas, (rect, i) => {
+    const y = rect.y.baseVal.value + rect.height.baseVal.value / 2;
+    const slot = 156 + [2, 6, 4][i] * 13;
+    const ingress = `M195 46V62H9V${y}H35`;
+    const egress = `M286 ${y}H316V167H348`;
+    const visibility = [0, 1, 2, 0].map(active => Number(i === active)).join(';');
+    return `<g opacity="${Number(!i)}">
+      <animate attributeName="opacity" values="${visibility}" keyTimes="0;0.333333;0.666667;1"
+        calcMode="discrete" dur="18s" repeatCount="indefinite"/>
+      <path class="replica-route" d="${ingress} M35 ${y-17}h251v34H35Z"/>
+      <rect class="focus-slot" x="${slot}" y="${y-7}" width="10" height="14"/>
+      <circle r="4.5" class="stack-packet">
+        <animateMotion dur="6s" repeatCount="indefinite"
+          path="M24 27H116 ${ingress} M${slot+5} ${y}H271 ${egress} M410 189V204V189 M348 167H316V233H147V262 M257 321H315 M147 352V397"/>
+      </circle>
+    </g>`;
+  }).join('');
   const toggle = document.querySelector('.stack-map button');
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let inView = false;

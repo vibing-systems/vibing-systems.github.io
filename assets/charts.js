@@ -376,13 +376,13 @@
       return;
     }
     this.$val.textContent = fmt(bp.y);
-    this.$x.textContent = `${d.xLabel.toLowerCase()} ${Math.max(this.s.best[0].x, Math.floor(x))}`;
     // Expose the full milestone history on demand.
     if (this.slider) {
       const milestone = inspecting && (d.notes || []).filter(([run]) => run <= x).pop();
-      this.$pill.textContent = milestone ? `${d.xLabel} ${milestone[0]} · ${milestone[1]}` : '';
+      this.$pill.textContent = milestone ? milestone[1] : '';
       return;
     }
+    this.$x.textContent = `${d.xLabel.toLowerCase()} ${Math.max(this.s.best[0].x, Math.floor(x))}`;
     if (d.baseline) {
       const r = bp.y / d.baseline.value;
       this.$pill.textContent = `${r.toFixed(2)}× ${d.baseline.label}`;
@@ -415,6 +415,11 @@
     this.cursor.setAttribute('x2', px);
     this.cursor.classList.toggle('on', animating);
     this.readout(cx, this.scrubbing);
+    if (this.slider) {
+      const note = this.$pill.textContent;
+      this.slider.setAttribute('aria-valuetext',
+        `${this.d.xLabel} ${this.slider.value}, best ${this.d.metric} ${this.$val.textContent} ${this.d.unit}${note ? ', ' + note : ''}`);
+    }
   };
 
   Chart.prototype.play = function (resume = false) {
@@ -448,7 +453,37 @@
     this.raf = requestAnimationFrame(step);
   };
 
+  // Reuse the measured series without initializing animation or controls on cards.
+  function preview(host, data) {
+    const { pts, best } = normalize(data);
+    const end = best[best.length - 1];
+    const start = best[0];
+    const x = v => 16 + 278 * (v - start.x) / (end.x - start.x);
+    const y = v => 114 - 70 * v / end.y;
+    const svg = el('svg', { viewBox: '0 0 310 146' }, host);
+    const label = (x, y, value, anchor='start', cls='') => {
+      el('text', { x, y, 'text-anchor': anchor, class: cls }, svg).textContent = value;
+    };
+    [44,79,114].forEach(top => el('path', {d: `M16 ${top}H294`, class: 'gridline'}, svg));
+    pts.forEach(p => el('circle', {cx: x(p.x), cy: y(p.y), r: 1.25, class: 'candidate'}, svg));
+    const d = best.map((p, i) => i ? `H${x(p.x)}V${y(p.y)}` : `M${x(p.x)} ${y(p.y)}`).join('');
+    el('path', { d, class: 'climb' }, svg);
+    el('circle', {cx: x(end.x), cy: y(end.y), r: 3.5, class: 'winner'}, svg);
+    if (data.baseline) {
+      const top = y(data.baseline.value);
+      el('path', { d: `M16 ${top}H294`, class: 'reference' }, svg);
+      label(16, top-6, 'SGLang · ' + fmt(data.baseline.value), 'start', 'reference-label');
+    }
+    label(16, 23, data.metric + ' · tokens/s', 'start', 'heading');
+    label(294, 23, fmt(start.y)+' → '+fmt(end.y), 'end', 'winner');
+    label(16, 135, data.xLabel + ' ' + start.x);
+    label(294, 135, data.xLabel + ' ' + end.x,'end');
+  }
+
   function init() {
+    document.querySelectorAll('.thumb[data-cover]').forEach(host => {
+      if (DATA[host.dataset.cover]) preview(host, DATA[host.dataset.cover]);
+    });
     const hosts = document.querySelectorAll('.hc[data-chart]');
     const charts = [];
     hosts.forEach((host) => {

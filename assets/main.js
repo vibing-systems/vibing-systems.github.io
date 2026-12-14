@@ -7,9 +7,8 @@
   // follows Figure 2 of the megakernel post. The lead agent never edits code: it spawns subagents,
   // glues accepted parts, sends them to a judge, and promotes. Each promotion shortens the
   // system's phases.
-  // tree: "+" marks files the agents added, "~" files they changed.
   // phases: [name, share of the first version's time]. r1: three parts, all accepted.
-  // r2: [accepted, accepted, parked]. A part is [label, index of the phase it speeds up].
+  // r2: [accepted, accepted, rejected]. A part is [label, index of the phase it speeds up].
   const CASES = [
     {
       label: 'MI300A',
@@ -17,7 +16,6 @@
       system: 'Qwen3.5-397B-A17B, from a PyTorch baseline',
       workload: 'Multi-turn chat under a latency SLO',
       hw: '4× AMD MI300A',
-      tree: ['engine/', '├─ server.py', '├─ scheduler.py', '├─ prefix_cache.py +', '├─ moe_kernels/ +', '└─ mtp_spec_decode.py +'],
       metric: '2.33×',
       metricLabel: 'goodput vs. tuned SGLang',
       phases: [['prefill', 20], ['attention', 24], ['MoE', 30], ['all-reduce', 17], ['host', 9]],
@@ -30,7 +28,6 @@
       system: 'Qwen3.8-27B, from basic PyTorch',
       workload: 'Serving throughput',
       hw: '1× AWS Trainium2',
-      tree: ['engine/', '├─ server.py', '├─ model.py', '├─ kv_cache.py', '├─ nki_kernels/ +', '└─ graphs.py +'],
       metric: '4.4×',
       metricLabel: '195 → 861 tok/s',
       phases: [['attention', 26], ['MLP', 34], ['KV cache', 14], ['host', 18], ['sample', 8]],
@@ -43,7 +40,6 @@
       system: 'Qwen3-32B, from scratch',
       workload: 'Code edits with predicted outputs',
       hw: '1× NVIDIA H100',
-      tree: ['serving_system/', '├─ api_server.py', '├─ scheduler.py', '├─ predicted_verifier.py +', '├─ cache.py', '└─ model.py'],
       metric: '5.95×',
       metricLabel: "vs. vLLM's standard decoding",
       phases: [['prefill', 14], ['decode', 52], ['verify', 12], ['schedule', 14], ['detok', 8]],
@@ -56,7 +52,6 @@
       system: 'Show-o2 1.5B, from scratch',
       workload: '432×432 text-to-image',
       hw: 'MacBook Pro (M3 Pro)',
-      tree: ['serving_system/', '├─ api_server.py', '├─ body.py', '├─ diffusion_head.py', '├─ tokenizer.py', '└─ mlx_backend.py +'],
       metric: '6.27×',
       metricLabel: 'vs. PyTorch-MPS baseline',
       phases: [['text enc', 10], ['transformer', 46], ['diffusion', 22], ['VAE', 12], ['host', 10]],
@@ -69,7 +64,6 @@
       system: 'MPMC queue, naive Rust seed',
       workload: 'Throughput + FIFO correctness',
       hw: 'Multi-core CPU',
-      tree: ['queue-rs/', '├─ src/lib.rs ~', '└─ queue-candidate.so', 'benches/', '└─ mpmc_bench.rs', ''],
       metric: '2.77×',
       metricLabel: "vs. oneTBB's concurrent_queue",
       phases: [['enqueue', 16], ['dequeue', 16], ['CAS retry', 28], ['cache miss', 30], ['alloc', 10]],
@@ -79,59 +73,56 @@
   ];
 
   // The campaign. Time runs 0..100; negative time is the command being typed.
-  // Lanes: 0 profiler, 1-3 workers, 4 combiner, 5 judge.
-  // [lane, start, end, part, outcome]. part: 'v1', 'map', 'remap', 'glue', 'judge', or 'r1.i' / 'r2.i'.
+  // [lane, start, end, task or phase, outcome]
+  const ROLE = ['plan', 'plan', 'prof', 'work', 'work', 'work', 'merge', 'judge'];
+  const LANE_NAMES = ['planner', 'planner', 'profiler', 'worker', 'worker', 'worker', 'combiner', 'judge'];
   const SCHED = [
-    [1, 2, 11, 'v1', 'ok'],
-    [0, 13, 21, 'map'],
-    [1, 23, 42, 'r1.0', 'ok'],
-    [2, 23.9, 39, 'r1.1', 'ok'],
-    [3, 24.8, 46, 'r1.2', 'ok'],
-    [4, 48, 55, 'glue', 'ok'],
-    [5, 57, 64, 'judge', 'ok'],
-    [0, 65.5, 72.5, 'remap'],
-    [1, 73, 87, 'r2.2', 'park'],
-    [2, 73.9, 86, 'r2.0', 'ok'],
-    [3, 74.8, 89, 'r2.1', 'ok'],
-    [4, 90, 94, 'glue', 'ok'],
-    [5, 94.8, 98, 'judge', 'ok'],
+    [0, 0, 13, 'research'],
+    [1, 1, 10, 'bound'],
+    [3, 2, 11, 'v1', 'ok'],
+    [1, 10, 23, 'later', 'defer'],
+    [2, 13, 21, 'map'],
+    [0, 13, 25, 'proposal', 'ok'],
+    [3, 25, 43, 'r1.0', 'ok'],
+    [4, 25.9, 40, 'r1.1', 'ok'],
+    [5, 26.8, 46, 'r1.2', 'ok'],
+    [6, 48, 55, 'glue', 'ok'],
+    [7, 57, 64, 'judge', 'ok'],
+    [0, 64, 75, 'refine', 'ok'],
+    [1, 65.5, 75.9, 'retry', 'ok'],
+    [2, 65.5, 72.5, 'remap'],
+    [3, 75, 87, 'r2.2', 'reject'],
+    [4, 75.9, 88.9, 'r2.0', 'ok'],
+    [5, 76.8, 89.8, 'r2.1', 'ok'],
+    [6, 90, 94, 'glue', 'ok'],
+    [7, 94.8, 98, 'judge', 'ok'],
   ];
   const T_V1 = 11, T_MAP = 21, PROMOS = [64, 98], TWEEN = 2;
   const PILLS = [
-    [2, 'build v1'], [13, 'map the time'], [23, 'assign parts'], [48, 'glue accepted parts'],
-    [57, 'send to judge'], [64, 'promote', 'go'], [73, 'assign parts'], [87, 'park'], [98, 'promote', 'final'],
+    [2, 'build v1'], [13, 'profile'], [25, 'select ideas'], [48, 'merge changes'],
+    [57, 'send to judge'], [64, 'promote', 'go'], [75, 'test ideas'], [87, 'no speedup'], [98, 'promote', 'final'],
   ];
-  const ROLE = ['prof', 'work', 'work', 'work', 'merge', 'judge'];
-  const LANE_NAMES = ['profiler', 'worker', 'worker', 'worker', 'combiner', 'judge'];
-  const EVENTS = [
-    [-99, 'The lead plans the search.'],
-    [2, 'A worker builds the first engine.'],
-    [13, 'The profiler times each phase.'],
-    [23, 'Workers optimize separate phases in parallel.'],
-    [48, 'The combiner merges the changes.'],
-    [57, 'An independent judge checks code and measurements.'],
-    [64, 'A new best. The profiler runs again.'],
-    [73, 'Workers tackle the next bottlenecks.'],
-    [87, 'One change falls short. The lead sets it aside.'],
-    [90, 'The judge reviews the combined changes.'],
-    [98, 'The faster engine becomes the next starting point.'],
-  ];
+  function eventsFor(c) {
+    const deferred = c.r2[0][0];
+    return [
+      [-99, 'Two planners explore ideas while a worker builds the first engine.'],
+      [4, 'One planner searches papers and blogs. The other estimates the hardware limit.'],
+      [13, 'The profiler measures how much time each part of the engine takes.'],
+      [23, `The lead defers “${deferred}” to focus on the largest costs first.`],
+      [29, 'Workers implement the selected ideas in parallel and benchmark each change.'],
+      [48, 'The combiner merges the changes that improved performance.'],
+      [57, 'An independent judge checks the code and measurements.'],
+      [64, `The bottleneck has shifted. A planner revisits “${deferred}”.`],
+      [75, 'Workers test the deferred idea alongside two new proposals.'],
+      [87, `The worker tests “${c.r2[2][0]}” and sees no speedup. The change is rejected.`],
+      [94, 'The judge reviews the combined changes.'],
+      [98, 'The faster engine becomes the next starting point.'],
+    ];
+  }
 
   const field = (name) => document.querySelectorAll(`[data-field="${name}"]`);
-  const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const sum = (a) => a.reduce((x, y) => x + y, 0);
-
-  function renderTree(lines) {
-    return lines
-      .map((line) => {
-        const safe = escapeHtml(line);
-        if (/[+~]$/.test(line)) return `<span class="new">${safe}</span>`;
-        if (/\/$/.test(line) && !/^[├└│]/.test(line)) return `<span class="dir">${safe}</span>`;
-        return safe;
-      })
-      .join('\n');
-  }
 
   // Phase widths after each promotion, scaled so the end-to-end speedup reaches the case's metric.
   function phaseWidths(c) {
@@ -166,9 +157,9 @@
     const SYS = { y: 8, h: 30, w: PW * 0.6 };
     const PILL_H = 17, PILL_ROWS = [86, 63];
     const LEAD_Y = 117;
-    const LANE0 = 162, PITCH = 22, BAR_H = 16;
+    const LANE0 = 162, PITCH = 19, BAR_H = 16;
     const laneY = (i) => LANE0 + i * PITCH;
-    const H = laneY(5) + BAR_H + 22;
+    const H = laneY(LANE_NAMES.length - 1) + BAR_H + 22;
     const CH = 6; // width of one 10px IBM Plex Mono character
     orch.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
@@ -186,14 +177,19 @@
 
     // Draws the campaign for one case; returns render(t).
     function build(c) {
-      orch.replaceChildren();
+      orch.replaceChildren(orch.querySelector('title'), orch.querySelector('desc'));
       const widths = phaseWidths(c);
+      const events = eventsFor(c);
       const scale = SYS.w / sum(widths[0]);
       const partOf = (key) => {
         const m = /^r([12])\.(\d)$/.exec(key || '');
         return m ? c[`r${m[1]}`][+m[2]] : null;
       };
-      const labelOf = { v1: 'build v1', map: 'profile', remap: 'profile', glue: 'glue', judge: '' };
+      const labelOf = {
+        research: 'papers & blogs', bound: 'bytes ÷ BW', refine: 'past runs',
+        proposal: c.r1[2][0], later: c.r2[0][0], retry: 'revisit',
+        v1: 'build v1', map: 'profile', remap: 'profile', glue: 'merge', judge: '',
+      };
 
       // ----- Left labels
       text(L - 12, SYS.y + 13, 'the system', { 'text-anchor': 'end', class: 'row-lab strong' });
@@ -254,7 +250,7 @@
 
       // Promotions: the judge's pass goes straight up to the lead.
       PROMOS.forEach((t) => {
-        const jy = laneY(5) + BAR_H / 2;
+        const jy = laneY(LANE_NAMES.length - 1) + BAR_H / 2;
         el('line', { x1: X(t), x2: X(t), y1: jy - 8, y2: LEAD_Y + 12, class: 'promo-line' }, live);
         el('path', { d: `M${X(t) - 4},${LEAD_Y + 15} L${X(t)},${LEAD_Y + 9} L${X(t) + 4},${LEAD_Y + 15} Z`, class: 'promo-head' }, live);
       });
@@ -266,6 +262,7 @@
         g.style.transformOrigin = `${cx}px ${cy}px`;
         el('circle', { cx, cy, r: 6.5 }, g);
         if (outcome === 'ok') el('path', { d: `M${cx - 3},${cy + 0.2} l2,2 l4,-4.2`, class: 'mark' }, g);
+        else if (outcome === 'reject') el('path', { d: `M${cx - 2.5},${cy - 2.5} l5,5 m0,-5 l-5,5`, class: 'mark' }, g);
         else el('path', { d: `M${cx - 1.6},${cy - 3} v6 M${cx + 1.6},${cy - 3} v6`, class: 'mark' }, g);
         return { t: e, g };
       });
@@ -293,7 +290,7 @@
       });
 
       const head = el('g', { class: 'head' });
-      el('line', { x1: 0, x2: 0, y1: PILL_ROWS[1] - 4, y2: laneY(5) + BAR_H + 4, class: 'playhead' }, head);
+      el('line', { x1: 0, x2: 0, y1: PILL_ROWS[1] - 4, y2: laneY(LANE_NAMES.length - 1) + BAR_H + 4, class: 'playhead' }, head);
 
       const hit = el('rect', { x: L, y: PILL_ROWS[1] - 6, width: PW, height: H - PILL_ROWS[1] + 6, class: 'hit' });
 
@@ -357,8 +354,8 @@
         }
         outMetric?.classList.toggle('pending', t < PROMOS[1]);
 
-        let cap = EVENTS[0][1];
-        for (const [et, str] of EVENTS) if (et <= t) cap = str;
+        let cap = events[0][1];
+        for (const [et, str] of events) if (et <= t) cap = str;
         setCaption(cap);
       }
 
@@ -387,7 +384,6 @@
         field('system').forEach((e) => (e.textContent = c.system));
         field('workload').forEach((e) => (e.textContent = c.workload));
         field('hw').forEach((e) => (e.textContent = c.hw));
-        field('tree').forEach((e) => (e.innerHTML = renderTree(c.tree)));
         field('metric').forEach((e) => (e.textContent = c.metric));
         field('metricLabel').forEach((e) => (e.textContent = c.metricLabel));
         view = build(c);

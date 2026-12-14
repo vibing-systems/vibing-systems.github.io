@@ -1,0 +1,136 @@
+/* Article figures and their static previews share the site's semantic colors. */
+:root .post .thumb[data-cover] {
+  width: 100%;
+  aspect-ratio: 310 / 146;
+  padding: 0;
+  background: var(--surface);
+}
+[data-cover] svg, .mk-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 14px var(--mono);
+  fill: var(--muted);
+}
+[data-cover] svg { font: 13px var(--sans); }
+[data-cover] .heading { fill: var(--ink); font-size: 14px; font-weight: 550; }
+[data-cover] .reference-label { fill: var(--good); }
+[data-cover] .track-bg { fill: var(--surface-2); }
+[data-cover] text.winner { font: 550 13px var(--mono); }
+:root .blog-index .posts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 1000px;
+}
+:root .blog-index .post {
+  display: grid;
+  grid-template-columns: clamp(260px, 28vw, 310px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 8px clamp(24px, 4vw, 56px);
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  padding: 26px 0;
+  align-content: center;
+}
+:root .blog-index .post .thumb {
+  grid-row: 1 / 4;
+  align-self: center;
+  border: none;
+  background: var(--surface-2);
+}
+:root .blog-index .post :is(time, h2, p) { margin: 0; padding: 0; }
+.blog-index .post time { align-self: end; }
+.blog-index .post h2 {
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.18;
+  text-wrap: pretty;
+}
+.blog-index .post p { font-size: 16px; max-width: 62ch; }
+.blog-index .post:is(:hover, :focus-visible) h2 { color: var(--accent); }
+:root #blog .post .thumb {
+  width: min(100%, 310px);
+  justify-self: center;
+  border: none;
+}
+@media (max-width: 700px) {
+  :root .blog-index .post { grid-template-columns: 1fr; gap: 10px; }
+  :root .blog-index .post .thumb {
+    width: min(100%,310px);
+    grid-row: 3;
+    justify-self: center;
+  }
+}
+:is([data-cover],.mk-chart) .gridline { stroke: var(--line); }
+:is([data-cover],.mk-chart) .reference {
+  stroke: var(--good);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+:is([data-cover],.mk-chart) .climb {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+[data-cover] .climb { stroke-width: 2.25; }
+:is([data-cover],.mk-chart) .candidate { fill: var(--faint); opacity: .65; }
+:is([data-cover],.mk-chart) .winner { fill: var(--accent); }
+:is([data-cover],.mk-chart) .base { fill: var(--faint); }
+.mk-chart {
+  font: 15px/1.45 var(--sans);
+  margin: 28px 0 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.mk-chart section {
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 10px;
+}
+.mk-chart .result { fill: var(--accent); font-weight: 600; }
+.mk-key { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.mk-key span::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  background: var(--faint);
+  margin-right: 6px;
+}
+.mk-key span + span::before { background: var(--accent); }
+.mk-traces { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 30px; }
+.mk-traces section > span { display: block; color: var(--accent); }
+.mk-traces svg { font-size: 11px; }
+.mk-traces section p { font-size: 14px; margin: 6px 0; color: var(--muted); }
+.mk-chart small { display: block; margin-top: 14px; font-size: 14px; }
+.mk-bar {
+  display: grid;
+  grid-template-columns: 8.5em 1fr 4.3em;
+  gap: 6px;
+  align-items: center;
+  margin: 12px 0;
+}
+.mk-bar b { text-align: right; }
+.mk-bar div { background: var(--surface-2); }
+.mk-bar i {
+  display: block;
+  background: var(--accent);
+  height: 16px;
+  transform-origin: left;
+}
+.mk-bar .base { background: var(--faint); }
+.mk-chart svg .grow { transform-box: fill-box; transform-origin: bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .mk-chart.played svg .grow { animation: bar-rise .85s ease-out; }
+  .mk-chart.played .mk-bar i { animation: bar-width .85s ease-out; }
+  .mk-chart.played .reveal { animation: climb-in 3s linear; }
+}
+@keyframes bar-rise { from { transform: scaleY(0); } }
+@keyframes bar-width { from { transform: scaleX(0); } }
+@keyframes climb-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (max-width: 720px) {
+  .mk-traces { grid-template-columns: 1fr; }
+  .mk-chart { font-size: 14px; }
+  .mk-chart[data-figure="results"] svg { font-size: 17px; }
+}

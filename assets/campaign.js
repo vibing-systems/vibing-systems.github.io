@@ -14,39 +14,6 @@
       against: 'goodput vs. tuned SGLang',
 
       slug: 'moe-serving-mi300a',
-      deployment: 'Qwen3.5 on MI300A',
-      examples: [
-        [
-          150,
-          'Which chats stay cached?',
-          'Agents changed how Qwen evicts 47 MiB state snapshots between turns.',
-          'State saved at a conversation boundary',
-          'Attention layers · grows with context',
-          ['KV₁', 'KV₂', 'KV₃', 'KV₄'],
-          'Recurrent layers · fixed per snapshot',
-          ['+DeltaNet state · ≈47 MiB'],
-        ],
-        [
-          31,
-          'One-step all-reduce',
-          'Each GPU reads its peers’ partial sums and adds them locally.',
-          'All-reduce · example values',
-          'Each GPU starts with a partial sum',
-          ['GPU 0 · 3', 'GPU 1 · 1', 'GPU 2 · 4', 'GPU 3 · 2'],
-          'Each GPU gets 3 + 1 + 4 + 2',
-          ['+10', '+10', '+10', '+10'],
-        ],
-        [
-          76,
-          'A five-token follow-up',
-          'Folding short prompts into the next decode step raised goodput 9.6%.',
-          'Chat scheduling · illustrative steps',
-          'Separate step for the new prompt',
-          ['Decode', '-5 new tokens', 'Decode'],
-          'Other chats keep generating',
-          ['+Decode + 5 tokens', 'Decode', ''],
-        ],
-      ],
     },
     {
       target: [
@@ -58,39 +25,6 @@
       against: 'throughput vs. the first engine',
 
       slug: 'qwen38-27b-trainium2',
-      deployment: 'Qwen3.8 on Trainium2',
-      examples: [
-        [
-          13,
-          'Updating the recurrent state',
-          'One wrong token failed review. Round 13 matched the reference exactly.',
-          'State traffic per layer group · GB, approximate',
-          'About 1.1 GB moved',
-          ['0.28', '0.28', '0.28', '0.28'],
-          'Approximate minimum · one quarter',
-          ['+≈0.28 GB', '', '', ''],
-        ],
-        [
-          14,
-          'Skipping the transpose',
-          'Reading the KV cache directly raised throughput 27%.',
-          'Original attention step · each block is 0.25 ms',
-          'Rearrange the cache · 1 ms',
-          ['-0.25', '-0.25', '-0.25', '-0.25'],
-          'Compute attention · 0.25 ms',
-          ['+0.25', '', '', ''],
-        ],
-        [
-          3,
-          'Why check all 64 slots?',
-          'Masking all slots took a third of the time.',
-          'State update time per prefill layer group',
-          'Copy one indexed slot · 57 ms',
-          ['-19 ms', '-19 ms', '-19 ms'],
-          'Mask all 64 slots · 19 ms',
-          ['+19 ms', '', ''],
-        ],
-      ],
     },
   ];
   const charts = all('.hc');
@@ -99,9 +33,7 @@
   const orch = one('#orch');
   const slider = one('#progress');
   const toggle = one('#toggle');
-  let selected = 0,
-    dimension = 2,
-    time = 0,
+  let time = 0,
     playing = false,
     last = 0,
     animation;
@@ -150,37 +82,61 @@
     { threshold: 0.3 },
   );
 
-  function track(items) {
-    return (
-      '<div class="track">' +
-      items
-        .map((item) => {
-          const type = item.startsWith('+') ? 'new' : item.startsWith('-') ? 'slow' : '';
-          return item
-            ? `<span class="${type}">${item.slice(type ? 1 : 0)}</span>`
-            : '<span style="visibility:hidden"></span>';
-        })
-        .join('') +
-      '</div>'
-    );
+  // The examples come from independent runs. The masks and code edit illustrate the techniques.
+  const repeat = (n, draw) => Array.from({length: n}, (_, i) => draw(i)).join('');
+  const cell = (x, y, w, h, cls = '') =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" class="${cls}"/>`;
+  const label = (x, y, value, cls = '') => `<text x="${x}" y="${y}" class="${cls}">${value}</text>`;
+  const arrow = '<path d="M150 84h28m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/>';
+  function attention(x, dense) {
+    return repeat(10, row => repeat(12, col => {
+      const used = col === 0 || col === row+2 || col === row || col === Math.floor(row/2);
+      return used || dense ? cell(x+col*10, 36+row*10, 8, 8, used ? 'keep' : 'masked') : '';
+    }));
+  }
+  const diagrams = {
+    mask: () =>
+      label(12,21,'Sparse pattern') + label(198,21,'Dense + mask') +
+      attention(12, false) + arrow + attention(198, true) +
+      cell(12,149,9,9,'keep') + label(28,158,'Selected') +
+      cell(198,149,9,9,'masked') + label(214,158,'Masked out'),
+    slots: () =>
+      repeat(2,i => {
+        const x = 10 + i*182;
+        return label(x,21,i ? 'Masked write' : 'Indexed copy') +
+          repeat(64,j=>cell(x+(j%8)*16,34+Math.floor(j/8)*12,13,9,
+            j===26 ? 'write' : i ? 'masked' : '')) +
+          label(x,156,i ? '19 ms' : '57 ms',i ? 'fast' : '');
+      }) + arrow,
+    edit: () => {
+      const tokens = ['return', 'x', '*', '3', '+', 'bias', ';'];
+      const edges = [9, 81, 116, 151, 186, 221, 286, 325];
+      const row = (y, edited) => tokens.map((token, i) => {
+        const x = edges[i], width = edges[i+1] - x - 4;
+        const replacement = i === 3 && edited;
+        const style = replacement ? 'change' : edited ? 'masked' : '';
+        return cell(x, y, width, 28, style) +
+          `<text x="${x+width/2}" y="${y+19}" class="code" text-anchor="middle">${replacement ? '2' : token}</text>`;
+      }).join('');
+      return label(9, 19, 'Draft from the original file') + row(29, false) +
+        '<path d="M9 63v5h134v-5 M186 63v5h135v-5 M166 62v30m-5-5 5 5 5-5" stroke="currentColor" fill="none"/>' +
+        label(10, 86, 'Accept prefix') + label(204, 86, 'Resume draft') +
+        row(100, true) + cell(10, 146, 11, 11, 'masked') + label(28, 157, 'Verified') +
+        cell(151, 146, 11, 11, 'change') + label(169, 157, 'Generated token');
+    },
+  };
+  const panels = all('#decision article');
+  for (const art of all('.experiment-art')) {
+    art.innerHTML = `<svg viewBox="0 0 330 170">${diagrams[art.dataset.example]()}</svg>`;
   }
   function explain(i) {
-    dimension = i;
-    dimensions.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-    const [run, title, copy, caption, before, first, after, second] = campaigns[selected].examples[i];
-    one('#decision').innerHTML =
-      `<div class="diagram"><small>${caption}</small><hr>${before}${track(first)}${after}${track(second)}</div>
-    <div><h3>${title}</h3><p>${copy}</p><button>See ${selected ? 'round' : 'run'} ${run} on the chart ↑</button></div>`;
-    one('#decision button').onclick = () => {
-      const range = charts[selected].querySelector('input');
-      range.value = run;
-      range.dispatchEvent(new Event('input'));
-      range.focus({ preventScroll: true });
-      charts[selected].scrollIntoView({ block: 'center' });
-    };
+    dimensions.forEach((button, j) => {
+      button.setAttribute('aria-pressed', i === j);
+      panels[j].setAttribute('aria-hidden', i !== j);
+    });
   }
+
   function select(i, initial = false) {
-    selected = i;
     const c = campaigns[i];
     targets.forEach((b, j) => b.setAttribute('aria-pressed', i === j));
     charts.forEach((chart, j) => (chart.hidden = j !== i));
@@ -191,8 +147,8 @@
       )
       .join('');
     one('#finding').innerHTML = `<div><strong>${c.gain}</strong>${c.against}</div>
-    <a href="/use-cases/${c.slug}/">Benchmark details ↗</a>`;
-    all('[data-deployment]').forEach((label) => (label.textContent = c.deployment));
+    <a href="/use-cases/${c.slug}/">Benchmark details ↗</a>
+    ${i === 1 ? '<a href="https://github.com/uw-syfi/merlin">Engine code in Merlin ↗</a>' : ''}`;
     if (!initial) {
       orch.dispatchEvent(new CustomEvent('campaignselect', { detail: i }));
       charts[i].querySelector('[aria-label="Replay animation"]').click();
@@ -200,7 +156,6 @@
     play(false);
     seek(reduced ? 100 : -7);
     if (!reduced) startOnView.observe(orch);
-    explain(dimension);
   }
   dimensions.forEach((b, i) => (b.onclick = () => explain(i)));
   targets.forEach((b, i) => (b.onclick = () => select(i)));

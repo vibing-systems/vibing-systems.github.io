@@ -42,12 +42,12 @@ FIGS = {
     "architecture.png": ("architecture", "VibeServe"),
     "loop.png": ("loop", "VibeSys"),
 }
-# Image used on the blog index and home page cards.
-THUMBS = {
-    "2026-11-30-megakernels": "results.png",
-    "2026-11-04-vibesys-trainium": "qwen27b-trajectory.png",
-    "2026-10-08-qwen35-mi300a": "trajectory.png",
-    "2026-05-12-introducing-vibeserve": "idea.png",
+# Static previews of the original figures.
+COVERS = {
+    "2026-11-30-megakernels": "results",
+    "2026-11-04-vibesys-trainium": "trn2-27b",
+    "2026-10-08-qwen35-mi300a": "mi300a",
+    "2026-05-12-introducing-vibeserve": "idea",
 }
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -68,6 +68,9 @@ def fetch_post(slug):
         print("  ", dest.relative_to(ROOT))
     # Per-post scripts and styles (e.g. interactive figures) go to blog/<slug>/js/ and css/.
     for kind, path in sorted(set(re.findall(rf"/assets/(css|js)/blog/{re.escape(slug)}/([^\s)\"']+)", md))):
+        # Our timeline renderer and stylesheet use the local theme and controls.
+        if slug == "2026-11-30-megakernels" and path in {"figures.js", "figures.css"}:
+            continue
         dest = ROOT / "blog" / slug / kind / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(fetch(f"{RAW}/assets/{kind}/blog/{slug}/{path}"))
@@ -99,6 +102,8 @@ def to_html(slug, body):
     def chart(m):
         alt, src = m.group(1), m.group(2)
         name = src.rsplit("/", 1)[-1]
+        if slug == "2026-11-30-megakernels" and name in {"results.png", "trajectories.png", "failures.png", "murmur.png"}:
+            return f'<div class="mk-chart" data-figure="{Path(name).stem}"><img src="{src}" alt="{html.escape(alt)}"></div>'
         if name in CHARTS:
             return f'<div class="hc" data-chart="{CHARTS[name]}"><img src="{src}" alt="{html.escape(alt)}"></div>'
         if name in FIGS:
@@ -196,6 +201,7 @@ HEAD = """<!DOCTYPE html>
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/navigation.js" defer></script>
+  <link rel="stylesheet" href="/assets/covers.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -214,6 +220,9 @@ def page_post(slug, meta, content):
     )
     tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in meta.get("tags", []))
     charts = '<script src="/assets/trajectories.js" defer></script>\n<script src="/assets/charts.js" defer></script>\n' if 'class="hc"' in content else ""
+    if 'class="mk-chart"' in content:
+        content = content.replace("Each red arrow and number", "Each label above a pair of bars")
+        charts += '<script src="/assets/covers.js" defer></script>\n'
     if 'class="cfig"' in content:
         charts += '<script src="/assets/figures.js" defer></script>\n'
     return (
@@ -243,18 +252,25 @@ def page_post(slug, meta, content):
     )
 
 
+CARD_SUMMARIES = {
+    "results": "Agents split a single kernel into phases, optimized them in parallel, and tested the combined result across six workloads.",
+    "trn2-27b": "From an empty repository to a working engine on one chip, then a simulator-guided deployment on 16 chips.",
+    "mi300a": "How the engine handles four-way sharding, recurrent state and speculative decoding under a latency budget.",
+    "idea": "For code edits, the original file doubles as a draft. The model verifies entire blocks of unchanged code in one pass.",
+}
+
+
 def page_index(entries):
     cards = []
     for slug, meta in entries:
-        thumb = THUMBS.get(slug)
-        img = f'<div class="thumb"><img src="{slug}/img/{thumb}" alt="" loading="lazy"></div>' if thumb else ""
+        thumb = COVERS.get(slug)
+        img = f'<div class="thumb" data-cover="{thumb}" aria-hidden="true"></div>' if thumb else ""
         cards.append(
             f"""      <a class="post" href="{slug}/">
         {img}
         <time datetime="{meta['date']}">{nice_date(meta['date'])}</time>
-        <h3>{html.escape(meta['title'])}</h3>
-        <p>{html.escape(meta.get('excerpt', ''))}</p>
-        <span class="src">Read →</span>
+        <h2>{html.escape(meta['title'])}</h2>
+        <p>{html.escape(CARD_SUMMARIES.get(thumb, meta.get('excerpt', '')))}</p>
       </a>"""
         )
     return (
@@ -267,7 +283,6 @@ def page_index(entries):
     <div class="section-head">
       <span class="eyebrow">Blog</span>
       <h1>Engineering notes</h1>
-      <p>Experiments and implementation details from the <a href="{ORIGIN}/blog/">SyFI Lab blog</a>.</p>
     </div>
     <div class="posts">
 {chr(10).join(cards)}
@@ -277,6 +292,9 @@ def page_index(entries):
 </main>
 
 {FOOT}
+<script src="/assets/trajectories.js" defer></script>
+<script src="/assets/charts.js" defer></script>
+<script src="/assets/covers.js" defer></script>
 </body>
 </html>
 """

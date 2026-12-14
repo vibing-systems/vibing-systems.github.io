@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/navigation.js" defer></script>
   <link rel="stylesheet" href="/assets/home.css">
+  <link rel="stylesheet" href="/assets/covers.css">
+  <script src="/assets/covers.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,39 +48,40 @@
 <section class="hero" id="top">
   <div class="wrap">
     <div class="opening">
-      <h1>General-purpose systems <em>leave performance on the table.</em></h1>
+      <h1>Your next system, <em>tailor-made.</em></h1>
       <div>
-        <p>From distributed services to GPU kernels, VibeSys agents specialize your stack for your hardware and workloads.</p>
+        <p>General-purpose systems leave performance on the table.<br>VibeSys uses coding agents to build a specialized software stack for your hardware and workloads.</p>
         <div class="btns">
           <a class="btn primary" href="#try">Try VibeSys →</a>
-          <a href="#more">Explore the stack ↓</a>
         </div>
       </div>
     </div>
     <div class="compatibility">
       <div class="brand-group">
-        <span>Agent skills</span>
+        <span>Bring your favorite agent</span>
         <a href="#try" data-agent="claude"><img src="/assets/brands/claudecode.svg" alt="">Claude Code</a>
         <a href="#try" data-agent="codex"><img src="/assets/brands/codex.svg" alt="">Codex</a>
         <a href="#try" data-agent="other"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h6"/></svg>Other agents</a>
       </div>
       <div class="brand-group hardware">
-        <span>Benchmarked on</span>
+        <span>Platforms</span>
         <a href="/use-cases/?tag=hardware:amd-rocm" aria-label="AMD ROCm benchmarks"><img class="amd" src="/assets/brands/amd.svg" alt="AMD"></a>
         <a href="/use-cases/?tag=hardware:nvidia-cuda" aria-label="NVIDIA CUDA benchmarks"><img class="nvidia" src="/assets/brands/nvidia.svg" alt="">NVIDIA</a>
+        <a href="/use-cases/?tag=hardware:cpu" aria-label="Intel CPU case studies"><img class="intel" src="/assets/brands/intel.svg" alt="Intel"></a>
         <a href="/use-cases/?tag=hardware:apple-silicon-mlx" aria-label="Apple silicon benchmarks"><img src="/assets/brands/apple.svg" alt="Apple">Silicon</a>
         <a href="/use-cases/?tag=hardware:aws-trainium" aria-label="AWS Trainium benchmarks"><img class="aws" src="/assets/brands/aws.svg" alt="AWS">Trainium</a>
+        <a href="/use-cases/microservices-kubernetes/" aria-label="Kubernetes microservices"><img src="/assets/brands/kubernetes.svg" alt="">K8s</a>
       </div>
     </div>
     <div id="results"></div>
     <div id="campaign" role="region" aria-labelledby="serving-title">
       <div class="campaign-header">
-        <span class="eyebrow chapter"><span>01</span>LLM serving engines</span>
-        <h2 id="serving-title">How much can specialization recover?</h2>
+        <span class="eyebrow">LLM serving engines</span>
+        <h2 id="serving-title">Can agents build a faster serving engine from scratch?</h2>
       </div>
       <div class="switch" role="group" aria-label="Serving experiment">
-        <button aria-pressed="true">AMD MI300A</button>
-        <button aria-pressed="false">AWS Trainium2</button>
+        <button aria-pressed="true"><span class="vendor amd">AMD</span> MI300A</button>
+        <button aria-pressed="false"><span class="vendor aws">AWS</span> Trainium2</button>
       </div>
       <aside><dl id="target"></dl>
         <div class="finding" id="finding"></div>
@@ -91,117 +94,112 @@
 <section id="agents">
   <div id="how"></div>
   <div class="wrap">
-    <div class="story">
-      <div><span class="eyebrow chapter"><span>02</span><span data-deployment>Qwen3.5 on MI300A</span></span><h2>How did we get there?</h2></div>
-      <p>Agents test changes in parallel. The fastest version that passes your checks starts the next round.</p>
-    </div>
-    <div class="loop orch-loop" aria-label="How VibeSys turns your inputs into a bespoke system">
+    <h2>How VibeSys works</h2>
+    <p class="section-intro">You set the performance goal and define what must stay correct.<br>VibeSys agents design, build, and compare alternatives.</p>
+    <div class="loop orch-loop" aria-label="How VibeSys builds a serving engine">
       <figure class="orch">
-        <div class="orch-head">
-          <span class="eyebrow">Agent schedule</span>
-          <span class="orch-note">Two illustrative rounds</span>
-        </div>
-        <div class="orch-cmd" aria-hidden="true"><span class="k">You run</span><code><span class="p">&gt;</span> /vibesys:optimize <span id="orch-cmd-text"></span><i class="caret"></i></code></div>
-        <div class="orch-scroll">
-          <svg id="orch" data-controlled role="img" aria-labelledby="orch-title orch-desc">
-            <title id="orch-title">A lead agent orchestrating subagents over one optimization campaign</title>
-            <desc id="orch-desc">The lead never edits code. A worker builds a first version and a profiler maps where its time goes. The lead assigns one phase to each of several workers, a combiner glues the accepted parts, and a judge reviews them before the lead promotes the result. Each promotion shortens the system's phases. Then the next round starts from the new best.</desc>
+        <div class="orch-cmd"><code aria-hidden="true"><span class="p">&gt;</span> /vibesys:optimize <span id="orch-cmd-text"></span><i class="caret"></i></code></div>
+        <div class="orch-scroll" role="region" aria-label="Agent timeline" tabindex="0">
+          <svg id="orch" data-controlled role="img" aria-labelledby="orch-title" aria-describedby="orch-desc">
+            <title id="orch-title">Example of a lead agent coordinating two rounds of optimization</title>
+            <desc id="orch-desc">Two planners search prior work and estimate hardware limits in parallel. The lead selects proposals and defers one. Workers benchmark changes, a combiner merges improvements, and a judge checks the result. In the second round the deferred idea succeeds, while another change is rejected because it gives no speedup.</desc>
           </svg>
         </div>
         <div class="orch-legend" aria-hidden="true">
-          <span><i class="r-prof"></i>Profiler</span>
-          <span><i class="r-work"></i>Worker</span>
-          <span><i class="r-merge"></i>Combiner</span>
-          <span><i class="r-judge"></i>Judge</span>
-          <span><b class="sym">↓</b>lead spawns a subagent</span>
-          <span><b class="sym">↑</b>subagent reports back</span>
-          <span><b class="sym go">↑</b>promoted to the result branch</span>
+          <span><b class="sym ok">✓</b>Accepted</span>
+          <span><b class="sym defer">Ⅱ</b>Deferred</span>
+          <span><b class="sym reject">×</b>Rejected</span>
+          <span><b class="sym go">↑</b>Promoted</span>
         </div>
         <figcaption class="orch-caption" id="orch-caption"></figcaption>
       </figure>
-
-      <div class="loop-col output">
-        <div class="out-card">
-          <div class="out-head"><span class="eyebrow">Example engine files</span><span class="dots"><i></i><i></i><i></i></span></div>
-          <pre class="tree fade" data-field="tree"></pre>
-          <div class="out-metric fade"><b data-field="metric">2.33×</b><span data-field="metricLabel">goodput vs. tuned SGLang</span></div>
-        </div>
-        <div class="case-dots" role="group" aria-label="Example targets"></div>
-      </div>
+      <div class="case-dots" role="group" aria-label="Example targets"></div>
     </div>
-
     <div class="controls">
       <button id="toggle" type="button">Pause</button>
       <input type="range" id="progress" min="0" max="100" value="0" aria-label="Agent schedule">
       <button id="restart" type="button">Replay</button>
     </div>
-    <details class="method">
-      <summary>How checks work</summary>
-      <p>Workers can’t edit your tests. An independent judge reviews each change before benchmarking.</p>
-    <div class="cfig how-fig" data-fig="architecture" data-name="VibeSys"><img src="assets/img/architecture.png" alt="VibeSys architecture: user input (model, hardware, workload) feeds an outer loop (search policy and search state) that hands a base commit and task to an inner loop of implementer, accuracy judge, and performance evaluator agents, supported by a skills library and execution environment, producing a bespoke serving system." loading="lazy"></div>
-    </details>
   </div>
 </section>
 <section id="changes">
   <div id="what"></div>
   <div class="wrap">
-    <span class="eyebrow chapter"><span>03</span><span data-deployment>Qwen3.5 on MI300A</span></span>
-    <h2 id="question">What changed in the engine?</h2>
-    <div class="switch" role="group" aria-label="Specialization example">
-      <button>Model</button><button>Hardware</button><button>Workload</button>
-    </div>
-    <div id="decision"></div>
-    <details class="method">
-      <summary>Explore three engine designs</summary>
-      <div class="print"></div>
-    </details>
-    <div class="links">
-      <a href="/use-cases/">All experiments →</a>
-      <a href="/use-cases/code-editing-predicted-outputs/">Code editing on H100 →</a>
-      <a href="/use-cases/qwen38-flash-next-trainium2/">Scaling to 16 Trainium2 chips →</a>
+    <h2 id="question">What specialization makes possible</h2>
+    <div class="engine-changes">
+      <div class="switch" role="group" aria-label="Specialization examples">
+        <button aria-controls="decision" aria-pressed="true"><small>Model</small>Compute sparse attention densely</button>
+        <button aria-controls="decision" aria-pressed="false"><small>Hardware</small>Update 64 slots to change one</button>
+        <button aria-controls="decision" aria-pressed="false"><small>Workload</small>Use the original file as the draft</button>
+      </div>
+      <div id="decision" aria-live="polite">
+        <article>
+          <h3>Qwen3.8-Flash-Next · 16 × Trainium2</h3>
+          <div class="experiment-art" data-example="mask" aria-hidden="true"></div>
+          <p>The model attends to a sparse set of tokens. The agents used dense matrix operations and masked out the unselected entries. Two rounds of prefill changes cut time to first token by <strong>20%</strong>.</p>
+          <a href="/use-cases/qwen38-flash-next-trainium2/">See the attention experiment →</a>
+        </article>
+        <article aria-hidden="true">
+          <h3>Qwen3.8-27B · 1 × Trainium2</h3>
+          <div class="experiment-art" data-example="slots" aria-hidden="true"></div>
+          <p>Copying one request’s recurrent state by index took 57 ms per prefill layer group. A masked write across the whole batch preserved the other 63 states and took <strong>19 ms</strong>.</p>
+          <a href="/use-cases/qwen38-27b-trainium2/">See the state update benchmark →</a>
+        </article>
+        <article aria-hidden="true">
+          <h3>Qwen3-32B · NVIDIA H100 · CodeEditorBench</h3>
+          <div class="experiment-art" data-example="edit" aria-hidden="true"></div>
+          <p>The engine checks a block of the old file in one pass. At a mismatch it generates a replacement token, then resumes verifying the file. It ran <strong>5.95×</strong> as fast as standard vLLM and <strong>2×</strong> as fast as vLLM with EAGLE-3.</p>
+          <a href="/use-cases/code-editing-predicted-outputs/">See the code editing benchmark →</a>
+        </article>
+      </div>
     </div>
   </div>
 </section>
 <section id="more">
   <div class="wrap">
-    <span class="eyebrow chapter"><span>04</span>The full stack</span>
-    <h2>Where else can specialization help?</h2>
-    <p class="stack-intro">Follow a chat request from load balancer to GPU.</p>
+    <h2>VibeSys optimizes across the stack</h2>
+    <p class="section-intro">Follow a chat request from the load balancer to the GPU.</p>
     <div class="stack-layout">
       <figure class="stack-map">
-        <svg viewBox="0 0 480 468" role="img" aria-labelledby="stack-title stack-desc">
-          <title id="stack-title">One request through a chat application</title>
+        <svg viewBox="0 0 480 468" role="img" aria-label="One request through a chat application" aria-describedby="stack-desc">
           <desc id="stack-desc">A load balancer picks a chat service replica. The service looks up the session in a concurrent map and fetches history from a database backed by storage. An RPC sends the prompt to the serving engine. Its scheduler draws from a request queue and launches a GPU megakernel.</desc>
           <defs>
             <pattern id="cores" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="var(--edge)"/></pattern>
             <pattern id="entries" width="13" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="20" fill="var(--wire)"/></pattern>
           </defs>
           <g class="stack-wires">
-            <path d="M24 27H116M195 46V97M195 71H296V87M195 62H306V77M286 147H348M410 169V197M147 194V262M147 352V397"/>
-            <path d="M342 142l6 5-6 5M142 256l5 6 5-6M142 391l5 6 5-6"/>
+            <path d="M24 27H116 M195 46V62H9V209 M9 125H35M9 167H35M9 209H35
+                     M286 125H316V233H147V262M286 167H348M286 209H316
+                     M410 189V204M147 352V397"/>
+            <path d="M342 162l6 5-6 5M142 256l5 6 5-6M142 391l5 6 5-6"/>
           </g>
           <text x="8" y="18" class="stack-small">Request</text>
           <g class="stack-candidate">
             <rect x="116" y="6" width="158" height="40"/>
             <text x="195" y="32">Load balancer</text>
-            <rect x="348" y="125" width="124" height="44"/>
-            <text x="410" y="153">Database</text>
-            <rect x="348" y="197" width="124" height="42"/>
-            <text x="410" y="224">Storage</text>
+            <rect x="348" y="145" width="124" height="44"/>
+            <text x="410" y="173">Database</text>
+            <rect x="348" y="204" width="124" height="42"/>
+            <text x="410" y="231">Storage</text>
           </g>
-          <text x="164" y="234" class="stack-small">RPC</text>
-          <path d="M40 96V77H306V174H286M30 96V87H296V184H286" class="stack-wires"/>
+          <text x="164" y="253" class="stack-small">RPC</text>
           <g data-layer="service">
-            <rect class="outline" x="8" y="97" width="278" height="97"/>
-            <text x="24" y="125">Chat service</text>
-            <text x="266" y="125" class="index">01</text>
+            <text x="35" y="94">Chat service</text>
+            <text x="153" y="94" class="index">01</text>
+            <rect class="outline" x="35" y="108" width="251" height="34"/>
+            <rect class="outline" x="35" y="150" width="251" height="34"/>
+            <rect class="outline" x="35" y="192" width="251" height="34"/>
+            <text x="48" y="131">Replica A</text>
+            <text x="48" y="173">Replica B</text>
+            <text x="48" y="215">Replica C</text>
           </g>
           <g data-layer="structures">
-            <rect class="inset" x="23" y="139" width="248" height="40"/>
-            <text x="34" y="165">Session map</text>
-            <rect x="156" y="150" width="75" height="18" fill="url(#entries)"/>
-            <rect x="182" y="150" width="10" height="18" fill="var(--diagram-prompt)"/>
-            <text x="261" y="164" class="index">02</text>
+            <text x="170" y="94" class="stack-small">Session map</text>
+            <text x="286" y="94" class="index">02</text>
+            <rect class="inset" x="152" y="114" width="123" height="22"/>
+            <rect class="inset" x="152" y="156" width="123" height="22"/>
+            <rect class="inset" x="152" y="198" width="123" height="22"/>
+            <path d="M156 125h115M156 167h115M156 209h115" stroke="var(--wire)" stroke-width="14" stroke-dasharray="10 3"/>
             <rect class="inset" x="23" y="302" width="234" height="38"/>
             <text x="34" y="327">Request queue</text>
             <rect x="169" y="312" width="49" height="18" fill="url(#entries)"/>
@@ -224,18 +222,15 @@
             <path d="M190 413.5h57m-57 10h127m-127 10h97m-97 10h177" stroke="var(--diagram-signal)" stroke-width="7" stroke-dasharray="7 3"/>
             <text x="455" y="434" class="index">04</text>
           </g>
-          <circle r="4.5" class="stack-packet">
-            <animateMotion dur="6s" repeatCount="indefinite" path="M24 27H116M195 46V97M286 147H348M410 169V197V169M348 147H286M147 194V262M257 321H315M147 352V397"/>
-          </circle>
+          <g class="routes" aria-hidden="true"></g>
         </svg>
-        <figcaption>Illustrative request path <button type="button" aria-label="Pause request animation">Pause</button></figcaption>
+        <figcaption><button type="button" aria-label="Pause request animation">Pause</button></figcaption>
       </figure>
       <div class="stack-studies">
-        <p>Benchmarks by layer</p>
         <a data-layer="service" href="/use-cases/microservices-kubernetes/"><b>01</b><span>Microservices ↗<small>Train Ticket handled 29.8% more operations per second on the same cluster.</small></span></a>
         <a data-layer="structures" href="/use-cases/concurrent-data-structures/"><b>02</b><span>Concurrent data structures ↗<small>Maps and queues tailored to access patterns.</small></span></a>
-        <a data-layer="engine" href="/use-cases/moe-serving-mi300a/"><b>03</b><span>LLM serving ↗<small>Batching follow-ups with ongoing chats raised goodput 9.6%.</small></span></a>
-        <a data-layer="kernel" href="/blog/2026-11-30-megakernels/"><b>04</b><span>Megakernels ↗<small>A full decode step in one kernel launch.</small></span></a>
+        <a data-layer="engine" href="/blog/2026-10-08-qwen35-mi300a/#prefill-caching-and-speculation-1055-2242-toks"><b>03</b><span>LLM serving ↗<small>Evicting stale snapshots from the conversation tree kept active chats in cache and cut prefill work by about 40%.</small></span></a>
+        <a data-layer="kernel" href="/use-cases/megakernels-b300-mi350x-trn2/"><b>04</b><span>Megakernels ↗<small>For Qwen3-0.6B, agents used five grid-wide barriers per layer on B300. On MI350X, each block waited only for the values it needed.</small></span></a>
         <p class="stack-next">Other targets include routing, RPCs, databases, and storage.</p>
       </div>
     </div>
@@ -245,9 +240,7 @@
 <section id="try">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow chapter"><span>05</span>Get started</span>
-      <h2>What would you specialize?</h2>
-      <p>Bring a benchmark and correctness checks.</p>
+      <h2>Get started</h2>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Interfaces">
@@ -370,7 +363,7 @@
         <div class="steps">
           <div class="step">
             <h3>Define a task</h3>
-            <div class="term"><pre><span class="c">project/</span>
+            <div class="term" tabindex="0" role="region" aria-label="Example task directory"><pre><span class="c">project/</span>
 ├─ .vibesys/tasks/latency/
 │  ├─ OBJECTIVE.md          <span class="c"># what to optimize</span>
 │  ├─ vibesys.input.toml    <span class="c"># build · check · measure</span>
@@ -403,28 +396,24 @@
 <section id="blog">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow chapter"><span>06</span>Blog</span>
       <h2>Engineering notes</h2>
     </div>
     <!-- To add a post: copy one <a class="post"> block. Newest first; keep the three newest. -->
     <div class="posts">
       <a class="post" href="blog/2026-11-30-megakernels/">
-        <div class="thumb"><img src="blog/2026-11-30-megakernels/img/results.png" alt="" loading="lazy"></div>
+        <div class="thumb" data-cover="results" aria-hidden="true"></div>
         <time datetime="2026-11-30">Nov 30, 2026</time>
         <h3>Megakernels across six workloads and three chips</h3>
-        <span class="src">Read →</span>
       </a>
       <a class="post" href="blog/2026-11-04-vibesys-trainium/">
-        <div class="thumb"><img src="assets/img/qwen38-27b-trainium2.png" alt="" loading="lazy"></div>
+        <div class="thumb" data-cover="trn2-27b" aria-hidden="true"></div>
         <time datetime="2026-11-04">Nov 4, 2026</time>
         <h3>Qwen3.8 on one and 16 Trainium2 chips</h3>
-        <span class="src">Read →</span>
       </a>
       <a class="post" href="blog/2026-10-08-qwen35-mi300a/">
-        <div class="thumb"><img src="assets/img/qwen35-397b-mi300a.png" alt="" loading="lazy"></div>
+        <div class="thumb" data-cover="mi300a" aria-hidden="true"></div>
         <time datetime="2026-10-08">Oct 8, 2026</time>
         <h3>Serving Qwen3.5-397B on four MI300As</h3>
-        <span class="src">Read →</span>
       </a>
     </div>
     <p class="all-posts"><a href="blog/">All posts →</a></p>
@@ -435,7 +424,6 @@
 <section id="papers">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow chapter"><span>07</span>Research</span>
       <h2>Publications</h2>
     </div>
     <article class="paper">
@@ -471,8 +459,7 @@
 <section id="people">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow chapter"><span>08</span>People</span>
-      <h2>Built at the UW SyFI Lab</h2>
+      <h2 class="lab-heading"><span class="uw-mark" aria-hidden="true"></span>Built at the UW SyFI Lab</h2>
     </div>
     <div class="people">
       <div class="person"><div class="avatar">KK</div><b>Keisuke Kamahori</b></div>
@@ -501,7 +488,6 @@
 
 <script src="assets/trajectories.js" defer></script>
 <script src="assets/charts.js" defer></script>
-<script src="assets/figures.js" defer></script>
 <script src="assets/main.js" defer></script>
 <script src="assets/campaign.js" defer></script>
 <script src="assets/architecture.js" defer></script>
