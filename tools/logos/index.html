@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>VibeSys logo studies</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 14px var(--font-sans, Arial, sans-serif);
+        color: var(--foreground, light-dark(black, white));
+        color-scheme: light dark;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 14px;
+        max-width: 960px;
+        margin: auto;
+      }
+      header {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: 16px;
+      }
+      header span {
+        font: 12px var(--font-mono, monospace);
+        color: var(--muted-foreground, GrayText);
+      }
+      .panel {
+        border-radius: var(--radius, 8px);
+        padding: 16px;
+        background: var(--card, light-dark(whitesmoke, #171a1f));
+        border: 1px solid var(--border, GrayText);
+      }
+      .large {
+        height: 122px;
+        display: grid;
+        place-items: center;
+      }
+      .large svg {
+        width: 94px;
+        height: 94px;
+      }
+      .bar {
+        border-top: 1px solid var(--border, GrayText);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 15px;
+        margin-top: 10px;
+        font:
+          600 22px/1 "Helvetica Neue",
+          Arial,
+          sans-serif;
+        letter-spacing: -0.055em;
+      }
+      .bar svg {
+        width: 30px;
+        height: 30px;
+      }
+      .icon {
+        margin-left: auto;
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 5px;
+        background: var(--foreground, light-dark(black, white));
+        color: var(--background, light-dark(white, black));
+      }
+      .icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      p {
+        margin: 9px 0 0;
+        line-height: 1.4;
+        color: var(--muted-foreground, GrayText);
+      }
+      @media (max-width: 520px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        .large {
+          height: 92px;
+        }
+        .large svg {
+          width: 80px;
+          height: 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <header><span>A</span>Ascent</header>
+        <div class="panel">
+          <div class="large">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Ascent"
+            >
+              <path
+                d="M1 6H15L28 34H35V25H43V16H51V6H63V24H55V33H47V42H39V54H25Z"
+              />
+            </svg>
+          </div>
+          <div class="bar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Ascent"
+            >
+              <path
+                d="M1 6H15L28 34H35V25H43V16H51V6H63V24H55V33H47V42H39V54H25Z"
+              /></svg
+            >VibeSys
+            <div class="icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                fill="currentColor"
+                aria-label="Ascent"
+              >
+                <path
+                  d="M1 6H15L28 34H35V25H43V16H51V6H63V24H55V33H47V42H39V54H25Z"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p>A V cut into the steps of a benchmark curve.</p>
+      </section>
+      <section>
+        <header><span>B</span>Fold</header>
+        <div class="panel">
+          <div class="large">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Fold"
+            >
+              <path
+                d="M0 10H12L21 33L15 48Z M16 54L34 10H64L60 20H41L38 27H58L47 54H27L31 44H40L43 37H23Z"
+                fill-rule="evenodd"
+              />
+            </svg>
+          </div>
+          <div class="bar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Fold"
+            >
+              <path
+                d="M0 10H12L21 33L15 48Z M16 54L34 10H64L60 20H41L38 27H58L47 54H27L31 44H40L43 37H23Z"
+                fill-rule="evenodd"
+              /></svg
+            >VibeSys
+            <div class="icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                fill="currentColor"
+                aria-label="Fold"
+              >
+                <path
+                  d="M0 10H12L21 33L15 48Z M16 54L34 10H64L60 20H41L38 27H58L47 54H27L31 44H40L43 37H23Z"
+                  fill-rule="evenodd"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p>An angular VS with a shared diagonal.</p>
+      </section>
+      <section>
+        <header><span>C</span>Fan-in</header>
+        <div class="panel">
+          <div class="large">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Fan-in"
+            >
+              <g stroke="currentColor" stroke-width="6" fill="none">
+                <path
+                  d="M3 10V19L32 48L61 19V10M17 10V16L32 31L47 16V10M32 6V18M32 47V60"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="bar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Fan-in"
+            >
+              <g stroke="currentColor" stroke-width="6" fill="none">
+                <path
+                  d="M3 10V19L32 48L61 19V10M17 10V16L32 31L47 16V10M32 6V18M32 47V60"
+                />
+              </g></svg
+            >VibeSys
+            <div class="icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                fill="currentColor"
+                aria-label="Fan-in"
+              >
+                <g stroke="currentColor" stroke-width="6" fill="none">
+                  <path
+                    d="M3 10V19L32 48L61 19V10M17 10V16L32 31L47 16V10M32 6V18M32 47V60"
+                  />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p>Parallel paths converge on a single output.</p>
+      </section>
+      <section>
+        <header><span>D</span>Pulse</header>
+        <div class="panel">
+          <div class="large">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Pulse"
+            >
+              <path
+                d="M1 16H10L21 49L34 15H58M33 16C29 30 32 32 44 32H49C63 32 62 49 49 49H33"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="7"
+              />
+            </svg>
+          </div>
+          <div class="bar">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 64 64"
+              fill="currentColor"
+              aria-label="Pulse"
+            >
+              <path
+                d="M1 16H10L21 49L34 15H58M33 16C29 30 32 32 44 32H49C63 32 62 49 49 49H33"
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="7"
+              /></svg
+            >VibeSys
+            <div class="icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 64 64"
+                fill="currentColor"
+                aria-label="Pulse"
+              >
+                <path
+                  d="M1 16H10L21 49L34 15H58M33 16C29 30 32 32 44 32H49C63 32 62 49 49 49H33"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  stroke-width="7"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <p>A continuous V and S drawn as a signal trace.</p>
+      </section>
+    </main>
+  </body>
+</html>

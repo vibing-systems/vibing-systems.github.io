@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>VibeSys · Visual systems</title>
+    <link rel="stylesheet" href="systems.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="/assets/trajectories.js" defer></script>
+    <script src="identity.js" defer></script>
+  </head>
+  <body>
+    <header class="toolbar">
+      <button id="compare">Compare all</button>
+      <select aria-label="Design" id="design"></select>
+      <select id="palette" aria-label="Trace palette" hidden>
+        <option value="deep">02 · Black pine &amp; ice</option>
+        <option value="pine">01 · Pine &amp; ice</option>
+        <option value="celadon">Celadon &amp; copper</option>
+        <option value="navy">03 · Navy &amp; sea glass</option>
+      </select>
+      <select aria-label="Appearance" id="mode">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+      <select aria-label="Page" id="page">
+        <option value="/">Home</option>
+        <option value="/#more">Stack</option>
+        <option value="/use-cases/">Use cases</option>
+        <option value="/blog/">Blog</option>
+        <option value="/blog/2026-11-30-megakernels/">Article</option>
+      </select>
+      <button id="phone" aria-pressed="false">Phone</button>
+    </header>
+    <main id="boards"></main>
+    <iframe title="Interactive site preview" hidden></iframe>
+  </body>
+</html>

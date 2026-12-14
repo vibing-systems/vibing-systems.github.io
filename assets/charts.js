@@ -119,9 +119,51 @@
       '<span class="hc-key"><i class="k-line"></i>Best so far</span>' +
       (d.baseline ? `<span class="hc-key"><i class="k-dash"></i>${d.baseline.label} (${fmt(d.baseline.value)})</span>` : '') +
       (d.footnote ? `<span class="hc-note">${d.footnote}</span>` : '') +
-      `<a class="hc-src" href="${d.source}">Data ↗</a>`;
+      (host.hasAttribute('data-controls') ? '' : `<a class="hc-src" href="${d.source}">Data ↗</a>`);
     host.appendChild(foot);
 
+    if (host.hasAttribute('data-controls')) {
+      this.compactHighlights = host.dataset.compactHighlights?.split(' ').map(Number);
+      this.highlights = host.dataset.highlights?.split(' ').map(Number);
+      const pause = document.createElement('button');
+      pause.type = 'button';
+      pause.className = 'hc-replay';
+      pause.textContent = 'Pause';
+      head.insertBefore(pause, head.lastElementChild);
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = this.s.best[0].x;
+      slider.max = this.s.best[this.s.best.length - 1].x;
+      slider.setAttribute('aria-label', 'Explore measured ' + d.xLabel.toLowerCase() + 's');
+      // One tick per run or round. Taller ticks correspond to a new high.
+      const strip = document.createElement('div');
+      strip.className = 'run-strip';
+      strip.title = 'Tall ticks mark new best results. Drag to explore.';
+      const ticks = el('svg', { viewBox: `0 0 ${this.s.best.length} 24`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }, strip);
+      this.s.best.forEach(({ y }, i, best) => {
+        const record = !i || y > best[i - 1].y;
+        el('path', { d: `M${i + 0.5} ${record ? 5 : 9}V${record ? 19 : 15}`,
+          class: record ? 'record' : 'trial', 'vector-effect': 'non-scaling-stroke' }, ticks);
+      });
+      strip.append(slider);
+      this.plot.after(strip);
+      this.slider = slider;
+      this.pause = pause;
+      slider.oninput = () => {
+        cancelAnimationFrame(this.raf);
+        this.done = false;
+        this.scrubbing = true;
+        this.update(Number(slider.value));
+        pause.textContent = 'Resume';
+      };
+      pause.onclick = () => {
+        if (pause.textContent === 'Resume') this.play(true);
+        else {
+          cancelAnimationFrame(this.raf);
+          pause.textContent = 'Resume';
+        }
+      };
+    }
     this.render();
     this.readout(this.s.best[this.s.best.length - 1].x);
 
@@ -204,7 +246,14 @@
     void lastX;
 
     // annotations
-    const notes = (d.notes || []).map(([x, label], i) => {
+    // Thin the annotations evenly as the plot narrows, keeping both endpoints.
+    const limit = wide ? (compact ? 5 : 7) : 3;
+    let highlights = !wide && this.compactHighlights ? this.compactHighlights : this.highlights;
+    if (highlights && highlights.length > limit) {
+      const stride = (highlights.length - 1) / (limit - 1);
+      highlights = Array.from({ length: limit }, (_, i) => highlights[Math.round(i * stride)]);
+    }
+    const notes = (d.notes || []).filter(([x]) => !highlights || highlights.includes(x)).map(([x, label], i) => {
       const bp = bestAt(s, x);
       return { x, y: bp ? bp.y : 0, label, i };
     });
@@ -212,7 +261,7 @@
     this.list.innerHTML = '';
     const ng = el('g', { class: 'hc-notes' }, svg);
     const fs = compact ? 11 : 12;
-    const font = `500 ${fs}px "IBM Plex Sans", system-ui, sans-serif`;
+    const font = `500 ${fs}px "Plex Sans", system-ui, sans-serif`;
     const placed = [];
     const invX = (x) => s.x0 + ((x - m.l) / (W - m.l - m.r)) * (s.x1 - s.x0);
     // Does a label box cover the best-so-far line (including its vertical risers)?
@@ -240,7 +289,7 @@
       const px = X(n.x);
       const py = Y(n.y);
       const grp = el('g', { class: 'hc-note' }, ng);
-      if (wide) {
+      if (wide || highlights) {
         const lines = wrap(n.label, compact ? 18 : 24);
         const w = Math.ceil(Math.max(...lines.map((l) => textWidth(l, font)))) + 14;
         const lh = fs + 2;
@@ -287,7 +336,7 @@
       }
       this.notes.push({ x: n.x, node: grp, li: this.list.lastElementChild && !wide ? this.list.lastElementChild : null });
     });
-    this.list.hidden = wide || !notes.length;
+    this.list.hidden = wide || !!highlights || !notes.length;
 
     // cursor + hover guide
     this.cursor = el('line', { x1: 0, x2: 0, y1: m.t, y2: Y(0), class: 'hc-cursor' }, svg);
@@ -306,15 +355,16 @@
       this.guideDot.setAttribute('cx', X(x));
       this.guideDot.setAttribute('cy', Y(bp.y));
       svg.classList.add('hc-hover');
-      this.readout(x);
+      this.readout(x, true);
     });
     svg.addEventListener('pointerleave', () => {
       svg.classList.remove('hc-hover');
+      if (this.slider && !this.done) return;
       this.readout(b[b.length - 1].x);
     });
   };
 
-  Chart.prototype.readout = function (x) {
+  Chart.prototype.readout = function (x, inspecting = false) {
     const d = this.d;
     const lastX = this.s.best[this.s.best.length - 1].x;
     x = Math.min(x, lastX);
@@ -327,6 +377,12 @@
     }
     this.$val.textContent = fmt(bp.y);
     this.$x.textContent = `${d.xLabel.toLowerCase()} ${Math.max(this.s.best[0].x, Math.floor(x))}`;
+    // Expose the full milestone history on demand.
+    if (this.slider) {
+      const milestone = inspecting && (d.notes || []).filter(([run]) => run <= x).pop();
+      this.$pill.textContent = milestone ? `${d.xLabel} ${milestone[0]} · ${milestone[1]}` : '';
+      return;
+    }
     if (d.baseline) {
       const r = bp.y / d.baseline.value;
       this.$pill.textContent = `${r.toFixed(2)}× ${d.baseline.label}`;
@@ -340,6 +396,10 @@
 
   Chart.prototype.update = function (cx, force) {
     this.cx = cx;
+    if (this.slider) {
+      this.slider.value = Math.floor(cx);
+      this.pause.hidden = this.done;
+    }
     const px = Math.max(this.m.l, Math.min(this.W, this.X(cx)));
     this.clipRect.setAttribute('width', px);
     const show = (arr) => arr.forEach((o) => o.node.classList.toggle('on', o.x <= cx + 1e-9));
@@ -354,27 +414,30 @@
     this.cursor.setAttribute('x1', px);
     this.cursor.setAttribute('x2', px);
     this.cursor.classList.toggle('on', animating);
-    this.readout(cx);
+    this.readout(cx, this.scrubbing);
   };
 
-  Chart.prototype.play = function () {
+  Chart.prototype.play = function (resume = false) {
     cancelAnimationFrame(this.raf);
     const s = this.s;
-    const start = s.x0;
+    this.scrubbing = false;
+    const start = resume ? this.cx : this.slider ? s.best[0].x : s.x0;
+    if (this.pause) this.pause.textContent = 'Pause';
     const end = s.best[s.best.length - 1].x;
-    if (reduceMotion) {
+    if (reduceMotion && !resume) {
       this.done = true;
       this.update(s.x1, true);
       return;
     }
     this.done = false;
     this.update(start, true);
-    const dur = Math.min(6000, 2200 + s.pts.length * 18);
+    const dur = this.slider ? Math.max(200, 14500 * (end - start) / (end - s.x0))
+      : Math.min(6000, 2200 + s.pts.length * 18);
     const t0 = performance.now();
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
     const step = (now) => {
       const t = Math.min(1, (now - t0) / dur);
-      this.update(start + (end - start) * ease(t));
+      this.update(start + (end - start) * (this.slider ? t : ease(t)));
       if (t < 1) this.raf = requestAnimationFrame(step);
       else {
         this.done = true;
@@ -401,7 +464,7 @@
         const end = c.s.best[c.s.best.length - 1].x;
         return c.update(f >= 1 ? c.s.x1 : c.s.x0 + (end - c.s.x0) * f, f >= 1);
       }
-      if (!('IntersectionObserver' in window)) return c.play();
+      if (reduceMotion || !('IntersectionObserver' in window)) return c.play();
       const io = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();

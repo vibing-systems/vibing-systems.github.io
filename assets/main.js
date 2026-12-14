@@ -416,7 +416,11 @@
         const px = ((ev.clientX - r.left) / r.width) * W;
         return Math.max(0, Math.min(100, ((px - L) / PW) * 100));
       };
-      hit.addEventListener('pointermove', (ev) => { scrub = toT(ev); view.render(scrub); });
+      hit.addEventListener('pointermove', (ev) => {
+        scrub = toT(ev);
+        view.render(scrub);
+        if (orch.hasAttribute('data-controlled')) orch.dispatchEvent(new CustomEvent('campaignhover', { detail: scrub }));
+      });
       hit.addEventListener('pointerleave', () => {
         // resume from where the pointer left
         if (scrub !== null) startAt = performance.now() - (scrub - T0) * msPerUnit;
@@ -434,7 +438,13 @@
     });
     show(0, false);
 
-    if (!reduceMotion) {
+    if (orch.hasAttribute('data-controlled')) {
+      // Let a campaign page keep the example in sync with its selected chart.
+      orch.addEventListener('campaignselect', (event) => show(event.detail, false));
+      orch.addEventListener('campaignseek', (event) => {
+        if (scrub === null) view.render(event.detail);
+      });
+    } else if (!reduceMotion) {
       const tick = (now) => {
         if (view && scrub === null && !swapping) {
           const elapsed = now - startAt;
@@ -463,6 +473,20 @@
     tab.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length], true);
       if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length], true);
+    });
+  });
+
+  // Hero links also reopen the agent panel after visiting Desktop or CLI.
+  const choices = document.querySelectorAll('.agent-choice button');
+  document.querySelectorAll('[data-agent]').forEach((control) => {
+    control.addEventListener('click', () => {
+      const agent = control.dataset.agent;
+      if (control.matches('a')) selectTab(document.getElementById('tab-plugin'));
+      choices.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.agent === agent)));
+      document.querySelectorAll('[data-install]').forEach((step) => {
+        step.hidden = step.dataset.install !== agent;
+      });
+      document.getElementById('plugin-task').hidden = agent === 'other';
     });
   });
 

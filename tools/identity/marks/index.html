@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Trace marks</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <style>
+      @font-face {
+        font-family: Trace;
+        src: url(/assets/fonts/inter-tight.woff2);
+        font-weight: 100 900;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color-scheme: light dark;
+        font: 14px/1.4 var(--font-sans, Arial, sans-serif);
+        color: var(--foreground, CanvasText);
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 14px;
+        margin: auto;
+        max-width: 900px;
+      }
+      h2 {
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      p {
+        font-size: 13px;
+        margin: 7px 0 0;
+        text-wrap: pretty;
+      }
+      .light,
+      .dark {
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font:
+          650 23px/1 Trace,
+          sans-serif;
+        letter-spacing: -0.04em;
+      }
+      .light {
+        background: #e4eae8;
+        color: #172329;
+        --signal: #195675;
+        border-radius: 0;
+      }
+      .dark {
+        background: #050f0d;
+        color: #e7f2ed;
+        --signal: #94c8ed;
+        border-radius: 0 0 var(--radius) var(--radius);
+      }
+      svg {
+        width: 29px;
+        height: 29px;
+        color: var(--signal);
+      }
+      svg:last-child {
+        margin-left: auto;
+        width: 16px;
+        height: 16px;
+      }
+      .large {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e4eae8;
+        padding-top: 24px;
+        color: #195675;
+      }
+      .large svg:first-child {
+        width: 89px;
+        height: 89px;
+        margin: auto;
+        color: inherit;
+      }
+      .panel {
+        border: 1px solid var(--border, GrayText);
+        border-radius: var(--radius, 6px);
+        overflow: hidden;
+      }
+      @media (max-width: 545px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        .large {
+          padding-top: 12px;
+        }
+        .large svg:first-child {
+          width: 60px;
+          height: 60px;
+        }
+        .light,
+        .dark {
+          padding: 12px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2>A　Schedule</h2>
+        <div class="panel">
+          <div class="large">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 8H14L17 15H3Z M46 8H64L60 15H43Z M5 19H19L22 26H8Z M38 19H56L52 26H35Z M10 30H24L27 37H13Z M31 30H49L45 37H28Z M15 41H43L39 48H18Z M20 52H37L33 59H23Z"
+              />
+            </svg>
+          </div>
+          <div class="light">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 8H14L17 15H3Z M46 8H64L60 15H43Z M5 19H19L22 26H8Z M38 19H56L52 26H35Z M10 30H24L27 37H13Z M31 30H49L45 37H28Z M15 41H43L39 48H18Z M20 52H37L33 59H23Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 8H14L17 15H3Z M46 8H64L60 15H43Z M5 19H19L22 26H8Z M38 19H56L52 26H35Z M10 30H24L27 37H13Z M31 30H49L45 37H28Z M15 41H43L39 48H18Z M20 52H37L33 59H23Z"
+              />
+            </svg>
+          </div>
+          <div class="dark">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 8H14L17 15H3Z M46 8H64L60 15H43Z M5 19H19L22 26H8Z M38 19H56L52 26H35Z M10 30H24L27 37H13Z M31 30H49L45 37H28Z M15 41H43L39 48H18Z M20 52H37L33 59H23Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 8H14L17 15H3Z M46 8H64L60 15H43Z M5 19H19L22 26H8Z M38 19H56L52 26H35Z M10 30H24L27 37H13Z M31 30H49L45 37H28Z M15 41H43L39 48H18Z M20 52H37L33 59H23Z"
+              />
+            </svg>
+          </div>
+        </div>
+        <p>Parallel jobs end at different times. The gaps draw a V.</p>
+      </section>
+      <section>
+        <h2>B　Cut</h2>
+        <div class="panel">
+          <div class="large">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 6H10V18L2 10Z M2 22L10 30V58H2Z M15 6H23V31L15 23Z M15 35L23 43V58H15Z M28 6H36V36L32 40L28 36Z M28 48L32 52L36 48V58H28Z M41 6H49V23L41 31Z M41 43L49 35V58H41Z M54 6H62V10L54 18Z M54 30L62 22V58H54Z"
+              />
+            </svg>
+          </div>
+          <div class="light">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 6H10V18L2 10Z M2 22L10 30V58H2Z M15 6H23V31L15 23Z M15 35L23 43V58H15Z M28 6H36V36L32 40L28 36Z M28 48L32 52L36 48V58H28Z M41 6H49V23L41 31Z M41 43L49 35V58H41Z M54 6H62V10L54 18Z M54 30L62 22V58H54Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 6H10V18L2 10Z M2 22L10 30V58H2Z M15 6H23V31L15 23Z M15 35L23 43V58H15Z M28 6H36V36L32 40L28 36Z M28 48L32 52L36 48V58H28Z M41 6H49V23L41 31Z M41 43L49 35V58H41Z M54 6H62V10L54 18Z M54 30L62 22V58H54Z"
+              />
+            </svg>
+          </div>
+          <div class="dark">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 6H10V18L2 10Z M2 22L10 30V58H2Z M15 6H23V31L15 23Z M15 35L23 43V58H15Z M28 6H36V36L32 40L28 36Z M28 48L32 52L36 48V58H28Z M41 6H49V23L41 31Z M41 43L49 35V58H41Z M54 6H62V10L54 18Z M54 30L62 22V58H54Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 6H10V18L2 10Z M2 22L10 30V58H2Z M15 6H23V31L15 23Z M15 35L23 43V58H15Z M28 6H36V36L32 40L28 36Z M28 48L32 52L36 48V58H28Z M41 6H49V23L41 31Z M41 43L49 35V58H41Z M54 6H62V10L54 18Z M54 30L62 22V58H54Z"
+              />
+            </svg>
+          </div>
+        </div>
+        <p>A single route cuts through two fields of parallel runs.</p>
+      </section>
+      <section>
+        <h2>C　Loop</h2>
+        <div class="panel">
+          <div class="large">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 10H12L24 41L34 18Q37 10 46 10H63V20H47C40 20 40 27 47 27H50C68 27 68 55 50 55H33L37 45H50C56 45 56 37 50 37H46Q40 37 38 34L29 55H18Z"
+              />
+            </svg>
+          </div>
+          <div class="light">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 10H12L24 41L34 18Q37 10 46 10H63V20H47C40 20 40 27 47 27H50C68 27 68 55 50 55H33L37 45H50C56 45 56 37 50 37H46Q40 37 38 34L29 55H18Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 10H12L24 41L34 18Q37 10 46 10H63V20H47C40 20 40 27 47 27H50C68 27 68 55 50 55H33L37 45H50C56 45 56 37 50 37H46Q40 37 38 34L29 55H18Z"
+              />
+            </svg>
+          </div>
+          <div class="dark">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 10H12L24 41L34 18Q37 10 46 10H63V20H47C40 20 40 27 47 27H50C68 27 68 55 50 55H33L37 45H50C56 45 56 37 50 37H46Q40 37 38 34L29 55H18Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M0 10H12L24 41L34 18Q37 10 46 10H63V20H47C40 20 40 27 47 27H50C68 27 68 55 50 55H33L37 45H50C56 45 56 37 50 37H46Q40 37 38 34L29 55H18Z"
+              />
+            </svg>
+          </div>
+        </div>
+        <p>A shared stroke links the V and S. The return stroke doubles back like a feedback loop.</p>
+      </section>
+      <section>
+        <h2>D　Run 211</h2>
+        <div class="panel">
+          <div class="large">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 24H10v-5h13v-5h21v-4h9V4h9v8h-7v6h-9v4H25v5H12v5H2ZM2 38H10v-5h13v-5h21v-4h9V18h9v8h-7v6h-9v4H25v5H12v5H2ZM2 52H10v-5h13v-5h21v-4h9V32h9v8h-7v6h-9v4H25v5H12v5H2Z"
+              />
+            </svg>
+          </div>
+          <div class="light">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 24H10v-5h13v-5h21v-4h9V4h9v8h-7v6h-9v4H25v5H12v5H2ZM2 38H10v-5h13v-5h21v-4h9V18h9v8h-7v6h-9v4H25v5H12v5H2ZM2 52H10v-5h13v-5h21v-4h9V32h9v8h-7v6h-9v4H25v5H12v5H2Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 24H10v-5h13v-5h21v-4h9V4h9v8h-7v6h-9v4H25v5H12v5H2ZM2 38H10v-5h13v-5h21v-4h9V18h9v8h-7v6h-9v4H25v5H12v5H2ZM2 52H10v-5h13v-5h21v-4h9V32h9v8h-7v6h-9v4H25v5H12v5H2Z"
+              />
+            </svg>
+          </div>
+          <div class="dark">
+            <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 24H10v-5h13v-5h21v-4h9V4h9v8h-7v6h-9v4H25v5H12v5H2ZM2 38H10v-5h13v-5h21v-4h9V18h9v8h-7v6h-9v4H25v5H12v5H2ZM2 52H10v-5h13v-5h21v-4h9V32h9v8h-7v6h-9v4H25v5H12v5H2Z"
+              /></svg
+            >VibeSys<svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+              <path
+                d="M2 24H10v-5h13v-5h21v-4h9V4h9v8h-7v6h-9v4H25v5H12v5H2ZM2 38H10v-5h13v-5h21v-4h9V18h9v8h-7v6h-9v4H25v5H12v5H2ZM2 52H10v-5h13v-5h21v-4h9V32h9v8h-7v6h-9v4H25v5H12v5H2Z"
+              />
+            </svg>
+          </div>
+        </div>
+        <p>Three bands follow the major steps of the MI300A run history.</p>
+      </section>
+    </main>
+  </body>
+</html>

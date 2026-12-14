@@ -226,8 +226,8 @@ def page_index(cases):
   <div class="wrap">
     <div class="section-head">
       <span class="eyebrow">Use cases</span>
-      <h1 style="font-size:clamp(32px,5vw,48px)">What agents built, and what they learned</h1>
-      <p>Each page gives the setting (model, hardware, workload, baseline and correctness check), the measured result, links to the code where it is public, and what the run taught us. The first seven come from the <a href="https://arxiv.org/abs/2605.06068">VibeServe paper</a>.</p>
+      <h1>Systems built with VibeSys</h1>
+      <p>Explore workloads, hardware, correctness checks and measured results. The first seven experiments appear in the <a href="https://arxiv.org/abs/2605.06068">VibeServe paper</a>.</p>
     </div>
 
     <div class="uc-filters" id="uc-filters">
