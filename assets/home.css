@@ -1224,6 +1224,10 @@ h2 {
   white-space: nowrap;
   min-height: 36px;
 }
+.brand-group .more-brands {
+  min-width: 32px;
+  justify-content: center;
+}
 .brand-group img {
   width: 21px;
   height: 21px;
@@ -1370,13 +1374,26 @@ h2 {
     font-size: 13px;
   }
 }
-@media (max-width: 480px) {
-  .brand-group.hardware {
+@media (max-width: 600px) {
+  .brand-group {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .brand-group.hardware > span {
+  .brand-group .more-brands {
+    justify-self: start;
+    justify-content: start;
+  }
+  .brand-group > span {
     grid-column: 1 / -1;
+  }
+  .hardware a:has(+ .more-brands),
+  .hardware .more-brands {
+    grid-area: 3 / 3;
+    justify-self: start;
+  }
+  .hardware .more-brands {
+    justify-self: end;
+    justify-content: center;
   }
 }
 @media (max-width: 370px) {
