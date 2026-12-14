@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VibeSys · Theme preview</title>
+    <script src="/assets/appearance.js"></script>
+    <link rel="stylesheet" href="/assets/theme.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 252px 1fr;
+        height: 100dvh;
+        background: var(--surface-2);
+        font: 14px/1.45 var(--sans);
+        color: var(--ink);
+        accent-color: var(--accent);
+      }
+      aside {
+        overflow: auto;
+        padding: 20px;
+        background: var(--bg);
+        border-right: 1px solid var(--line);
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 18px;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font: 12px var(--mono);
+        color: var(--accent);
+        margin: 24px 0 8px;
+      }
+      button,
+      select,
+      textarea {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font: inherit;
+        padding: 6px;
+        color: inherit;
+        border-radius: 4px;
+      }
+      button,
+      select,
+      input {
+        cursor: pointer;
+      }
+      input {
+        width: 80px;
+        margin: 0;
+      }
+      input[type='color'] {
+        border: 0;
+        background: none;
+        padding: 0;
+        width: 52px;
+        height: 30px;
+      }
+      label,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 34px;
+        gap: 6px;
+      }
+      footer {
+        margin: 20px 0 10px;
+      }
+      #copy {
+        flex: 1;
+        background: var(--accent);
+        color: var(--bg);
+      }
+      textarea {
+        width: 100%;
+        font: 12px/1.5 var(--mono);
+        resize: vertical;
+      }
+      p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        margin: auto;
+        min-width: 0;
+        background: var(--bg);
+      }
+      @media (max-width: 700px) {
+        body {
+          grid-template-columns: 100%;
+          grid-template-rows: 35dvh 65dvh;
+        }
+        aside {
+          padding: 12px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>VibeSys / Theme</h1>
+      <label
+        >Page
+        <select id="page">
+          <option value="/">Home</option>
+          <option value="/use-cases/">Use cases</option>
+          <option value="/blog/">Blog</option>
+          <option value="/blog/2026-11-04-vibesys-trainium/">Article</option>
+        </select></label
+      >
+      <label
+        >Width
+        <select id="width">
+          <option value="100%">Available</option>
+          <option value="390px">Phone</option>
+          <option value="768px">Tablet</option>
+        </select></label
+      >
+      <form id="controls"></form>
+      <footer><button id="reset">Reset</button><button id="copy">Copy CSS</button></footer>
+      <textarea
+        readonly
+        id="css"
+        aria-label="CSS overrides"
+        rows="5"
+        placeholder="Your changes will appear here."
+      ></textarea>
+      <p>Preview only. Paste the CSS at the end of assets/theme.css to keep your changes.</p>
+    </aside>
+    <iframe title="Site preview"></iframe>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const frame = $('iframe'),
+        controls = $('#controls'),
+        defaults = getComputedStyle(document.documentElement);
+      const overrides = new Map();
+      function render() {
+        const css = overrides.size
+          ? ':root {\n' +
+            Array.from(overrides, ([key, value]) => '  --' + key + ': ' + value + ';').join('\n') +
+            '\n}'
+          : '';
+        $('#css').value = css;
+        $('#copy').disabled = !css;
+        $('#copy').textContent = 'Copy CSS';
+        const doc = frame.contentDocument;
+        if (!doc?.head) return;
+        const style = doc.getElementById('preview-css') || doc.createElement('style');
+        style.id = 'preview-css';
+        style.textContent = css;
+        doc.head.append(style);
+      }
+      function group(title, fields) {
+        const heading = document.createElement('h2');
+        heading.textContent = title;
+        controls.append(heading);
+        for (const [key, name, min, max] of fields) {
+          const label = document.createElement('label'),
+            output = document.createElement('output');
+          const initial = defaults.getPropertyValue('--' + key).trim();
+          const input = document.createElement(min === 'font' ? 'select' : 'input');
+          input.name = key;
+          if (min === 'font') {
+            for (const [text, value] of [
+              ['Current', initial],
+              ['System', 'system-ui, sans-serif'],
+              ['Serif', 'Georgia, serif'],
+              ['Mono', 'var(--mono)'],
+            ])
+              input.add(new Option(text, value));
+          } else if (min === undefined) {
+            input.type = 'color';
+            input.defaultValue = initial;
+          } else {
+            input.type = 'range';
+            input.min = min;
+            input.max = max;
+            input.defaultValue = parseInt(initial);
+            output.textContent = initial;
+          }
+          input.oninput = () => {
+            const value = input.value + (input.type === 'range' ? 'px' : '');
+            if (input.type === 'range') output.textContent = value;
+            if (value === initial) overrides.delete(key);
+            else overrides.set(key, value);
+            render();
+          };
+          label.append(name, output, input);
+          controls.append(label);
+        }
+      }
+      group('01 / Palette', [
+        ['bg', 'Canvas'],
+        ['ink', 'Text'],
+        ['accent', 'Signal'],
+        ['copper', 'Prompt'],
+        ['r-prof', 'Profiler'],
+        ['good', 'Baseline / cache'],
+        ['bad', 'Regression'],
+      ]);
+      group('02 / Type', [
+        ['display', 'Headings', 'font'],
+        ['sans', 'Body', 'font'],
+        ['diagram-type', 'Engine', 12, 17],
+      ]);
+      group('03 / Layout', [
+        ['section-gap', 'Spacing', 32, 96],
+        ['radius', 'Corners', 0, 20],
+        ['maxw', 'Width', 1040, 1480],
+      ]);
+      $('#page').onchange = (e) => (frame.src = e.target.value);
+      $('#width').onchange = (e) => (frame.style.maxWidth = e.target.value);
+      $('#reset').onclick = () => {
+        controls.reset();
+        for (const input of controls.querySelectorAll('input[type=range]'))
+          input.previousElementSibling.textContent = input.value + 'px';
+        overrides.clear();
+        render();
+      };
+      $('#copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('#css').value);
+          $('#copy').textContent = 'Copied';
+        } catch {
+          $('#css').select();
+          $('#copy').textContent = 'Select and copy';
+        }
+      };
+      frame.onload = render;
+      frame.src = '/';
+    </script>
+  </body>
+</html>

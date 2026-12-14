@@ -1,0 +1,139 @@
+@font-face {
+  font-family: Inter Tight;
+  src: url(fonts/inter-tight.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex Sans;
+  src: url(fonts/ibm-plex-sans.woff2);
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex Mono;
+  src: url(fonts/ibm-plex-mono.woff2);
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Trace. The site follows the OS unless a reader chooses a mode. */
+:root {
+  color-scheme: light;
+  --bg: #e4eae8;
+  --ink: #172329;
+  --accent: #195675;
+  --copper: #914823;
+  --r-prof: #335d79;
+  --good: #15615c;
+  --r-merge: #754b6b;
+  --r-judge: #74601f;
+  --r-alt: #555981;
+  --bad: #a03937;
+}
+:root:where([data-mode='dark']) {
+  color-scheme: dark;
+  --bg: #050f0d;
+  --ink: #e7f2ed;
+  --accent: #94c8ed;
+  --copper: #e8b080;
+  --r-prof: #95bfd3;
+  --good: #75d2aa;
+  --r-merge: #d8acbe;
+  --r-judge: #dcc780;
+  --r-alt: #b6b9de;
+  --bad: #f7a49b;
+}
+
+:root {
+  /* Type and layout */
+  --sans: 'Plex Sans', Arial, sans-serif;
+  --display: 'Inter Tight', var(--sans);
+  --mono: 'Plex Mono', ui-monospace, monospace;
+  --heading-weight: 610;
+  --hero-size: clamp(34px, 4.3vw, 55px);
+  --hero-mobile: clamp(25px, 8vw, 50px);
+  --body-size: 16px;
+  --maxw: 1220px;
+  --section-gap: 64px;
+  --radius: 2px;
+  --shadow: none;
+
+  /* Warm tones identify incoming work. Mint distinguishes the reference line. */
+  --r-work: var(--copper);
+  --r-plan: var(--accent);
+  --baseline: var(--good);
+  /* Neutrals follow the background and text colors. */
+  --surface: color-mix(in srgb, var(--bg), var(--ink) 3%);
+  --surface-2: color-mix(in srgb, var(--bg), var(--ink) 9%);
+  --line: color-mix(in srgb, var(--bg), var(--ink) 21%);
+  --muted: color-mix(in srgb, var(--ink) 76%, var(--bg));
+  --faint: color-mix(in srgb, var(--ink) 69%, var(--bg));
+  --prose: color-mix(in srgb, var(--ink) 89%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 17%, var(--bg));
+  --accent-ink: var(--bg);
+  --code-bg: color-mix(in srgb, var(--bg), var(--ink) 6%);
+  --code-ink: var(--ink);
+  --code-muted: var(--faint);
+
+  /* Architecture drawings. Type is measured in SVG viewBox units. */
+  --diagram-type: 15px;
+  --diagram-signal: var(--accent);
+  --diagram-prompt: var(--r-work);
+  --diagram-cache: var(--good);
+  --board: color-mix(in srgb, var(--bg), var(--diagram-signal) 8%);
+  --rail: color-mix(in srgb, var(--bg), var(--diagram-signal) 24%);
+  --edge: color-mix(in srgb, var(--bg), var(--diagram-signal) 38%);
+  --wire: color-mix(in srgb, var(--bg), var(--diagram-signal) 52%);
+  --metal: color-mix(in srgb, var(--bg), var(--diagram-signal) 74%);
+  --warm-edge: color-mix(in srgb, var(--bg), var(--diagram-prompt) 56%);
+  --warm-bg: color-mix(in srgb, var(--bg), var(--diagram-prompt) 18%);
+  --cool-bg: color-mix(in srgb, var(--bg), var(--good) 18%);
+}
+
+/* Light mode uses a paper ground, lighter figure stock and neutral drafting rules. */
+:root:where(:not([data-mode='dark'])) {
+  --surface: color-mix(in srgb, var(--bg), white 29%);
+  --surface-2: color-mix(in srgb, var(--bg), var(--ink) 6%);
+  --line: color-mix(in srgb, var(--bg), var(--ink) 18%);
+  --grid: color-mix(in srgb, var(--bg), var(--ink) 14%);
+  --rule: color-mix(in srgb, var(--bg), var(--ink) 43%);
+  --muted: color-mix(in srgb, var(--bg), var(--ink) 80%);
+  --faint: color-mix(in srgb, var(--bg), var(--ink) 70%);
+  --prose: color-mix(in srgb, var(--bg), var(--ink) 94%);
+  --accent-soft: color-mix(in srgb, var(--bg), var(--accent) 10%);
+  --warm-bg: color-mix(in srgb, var(--bg), var(--r-work) 12%);
+  --cool-bg: color-mix(in srgb, var(--bg), var(--good) 12%);
+  --board: color-mix(in srgb, var(--surface), var(--diagram-signal) 5%);
+  --edge: color-mix(in srgb, var(--bg), var(--ink) 42%);
+  --wire: color-mix(in srgb, var(--bg), var(--ink) 58%);
+  --metal: color-mix(in srgb, var(--bg), var(--ink) 72%);
+  --code-bg: var(--surface-2);
+}
+
+/* Inline figures in research posts */
+.cf {
+  --c-blue: var(--accent);
+  --c-orange: var(--r-work);
+  --c-green: var(--good);
+  --c-red: var(--bad);
+  --c-violet: var(--r-alt);
+  --arrow: var(--accent);
+  --soft-arrow: var(--wire);
+  --card: var(--surface-2);
+  --y-bg: color-mix(in srgb, var(--r-judge) 7%, var(--bg));
+  --y-bd: color-mix(in srgb, var(--r-judge) 59%, var(--bg));
+  --y-card: color-mix(in srgb, var(--r-judge) 14%, var(--bg));
+  --b-bg: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  --b-bd: color-mix(in srgb, var(--accent) 59%, var(--bg));
+  --b-card: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --g-bg: color-mix(in srgb, var(--good) 7%, var(--bg));
+  --g-bd: color-mix(in srgb, var(--good) 59%, var(--bg));
+  --g-card: color-mix(in srgb, var(--good) 14%, var(--bg));
+  --t-bg: color-mix(in srgb, var(--r-prof) 7%, var(--bg));
+  --t-bd: color-mix(in srgb, var(--r-prof) 59%, var(--bg));
+  --t-card: color-mix(in srgb, var(--r-prof) 14%, var(--bg));
+  --v-bg: color-mix(in srgb, var(--r-alt) 7%, var(--bg));
+  --v-bd: color-mix(in srgb, var(--r-alt) 59%, var(--bg));
+  --v-card: color-mix(in srgb, var(--r-alt) 14%, var(--bg));
+}

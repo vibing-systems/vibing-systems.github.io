@@ -2,7 +2,7 @@
 layout: post
 title: "Democratizing Megakernels for Any Workload with VibeSys"
 date: 2026-11-30
-author: "Keisuke Kamahori, Garv Ghai, Xikai Meng, Landy Zhong, Yiqi Mei, Shihang Li, Baris Kasikci"
+author: "Keisuke Kamahori, Garv Ghai, Xikai Meng, Landy Zhong, Yiqi Mei, Shihang (Vic) Li, Baris Kasikci"
 excerpt: "We used VibeSys to have coding agents write a bespoke single-launch megakernel for six diverse workloads, spanning dense, MoE, and quantized LLMs, text-to-speech, and robotics, on NVIDIA, AMD, and AWS hardware. On average, the agent-built kernels beat the best non-agent baselines by 1.69× on NVIDIA B300, 2.20× on AMD MI350X, and 1.65× on AWS Trainium2."
 tags: [research, inference, agents]
 ---

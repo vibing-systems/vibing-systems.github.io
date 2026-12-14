@@ -2,7 +2,7 @@
 layout: post
 title: "VibeSys on Trainium: Agents Build and Tune Qwen3.8 Serving Engines on AWS Trainium2"
 date: 2026-11-04
-author: "Keisuke Kamahori, Shihang Vic Li, Simon Peter, Baris Kasikci"
+author: "Keisuke Kamahori, Shihang (Vic) Li, Simon Peter, Baris Kasikci"
 excerpt: "We used VibeSys to build serving engines for two new hybrid Qwen3.8 models on AWS Trainium2, which vLLM Neuron does not support. On one Trainium2 chip, agents wrote a Qwen3.8-27B engine from scratch and raised its throughput from 195 to 861 tok/s, starting from a basic PyTorch implementation. On a 16-chip node, VibeSys guided by ServingStudio made a simple Qwen3.8-Flash-Next engine 3.1× faster."
 tags: [research, inference, agents]
 ---

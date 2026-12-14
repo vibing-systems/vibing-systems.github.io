@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Trace / Wordmarks</title>
+    <style>
+      @font-face {
+        font-family: Trace;
+        src: url(/assets/fonts/inter-tight.woff2);
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: Mono;
+        src: url(/assets/fonts/ibm-plex-mono.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color-scheme: light dark;
+        font: 14px/1.4 var(--font-sans, Arial, sans-serif);
+        color: var(--foreground, CanvasText);
+      }
+      main {
+        max-width: 900px;
+        margin: auto;
+      }
+      h2 {
+        font-size: 15px;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      section {
+        margin-bottom: 20px;
+      }
+      .panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-radius: var(--radius, 6px);
+        overflow: hidden;
+      }
+      .light,
+      .dark {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        --bg: #e4eae8;
+        --copper: #914823;
+        --accent: #195675;
+        background: var(--bg);
+        color: #172329;
+      }
+      .dark {
+        --bg: #050f0d;
+        --copper: #e8b080;
+        --accent: #94c8ed;
+        color: #e7f2ed;
+      }
+      b {
+        display: inline-block;
+        font:
+          710 43px/1 Trace,
+          sans-serif;
+        letter-spacing: -0.055em;
+        white-space: nowrap;
+      }
+      b:last-child {
+        font-size: 21px;
+      }
+      i {
+        font-style: normal;
+        display: inline-block;
+        position: relative;
+        margin-inline: 0.025em 0.035em;
+      }
+      i:after {
+        content: '';
+        position: absolute;
+        width: 0.19em;
+        height: 0.19em;
+        left: 50%;
+        top: 0.088em;
+        transform: translateX(-50%);
+        background: var(--accent);
+        box-shadow: 0 0 0 0.019em var(--bg);
+      }
+      .split b {
+        font-weight: 760;
+        letter-spacing: -0.053em;
+      }
+      .split span {
+        font-weight: 420;
+        letter-spacing: -0.057em;
+        margin-left: 0.025em;
+      }
+      .source b {
+        font-weight: 670;
+        letter-spacing: -0.045em;
+      }
+      .source span {
+        font:
+          400 0.87em/1 Mono,
+          monospace;
+        color: var(--accent);
+        letter-spacing: -0.105em;
+        margin-left: 0.025em;
+      }
+      @media (max-width: 620px) {
+        .panel {
+          grid-template-columns: 1fr;
+        }
+        .light,
+        .dark {
+          padding: 15px;
+        }
+        b {
+          font-size: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="dot">
+        <h2>01　Ice blue dot · on the site</h2>
+        <div class="panel">
+          <div class="light"><b>V<i>i</i>beSys</b><b>V<i>i</i>beSys</b></div>
+          <div class="dark"><b>V<i>i</i>beSys</b><b>V<i>i</i>beSys</b></div>
+        </div>
+      </section>
+      <section class="split">
+        <h2>02　Split weight</h2>
+        <div class="panel">
+          <div class="light">
+            <b>Vibe<span>Sys</span></b
+            ><b>Vibe<span>Sys</span></b>
+          </div>
+          <div class="dark">
+            <b>Vibe<span>Sys</span></b
+            ><b>Vibe<span>Sys</span></b>
+          </div>
+        </div>
+      </section>
+      <section class="source">
+        <h2>03　Monospace ending</h2>
+        <div class="panel">
+          <div class="light">
+            <b>Vibe<span>Sys</span></b
+            ><b>Vibe<span>Sys</span></b>
+          </div>
+          <div class="dark">
+            <b>Vibe<span>Sys</span></b
+            ><b>Vibe<span>Sys</span></b>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -79,12 +79,12 @@
   // Figure 3: divide and conquer, loosely following the dense Qwen3-0.6B run on B300.
   // The breakdown on top is one decode step inside the megakernel, in µs summed over 28 layers.
   const PH = [
-    { id: 'qkv', name: 'QKV', c: '#e5682f', grp: 'matvec' },
-    { id: 'attn', name: 'attention', c: '#7a5ae0', grp: 'attn' },
-    { id: 'oproj', name: 'O-proj', c: '#e5682f', grp: 'matvec' },
-    { id: 'gateup', name: 'gate/up', c: '#e5682f', grp: 'matvec' },
-    { id: 'down', name: 'down', c: '#e5682f', grp: 'matvec' },
-    { id: 'lmhead', name: 'LM head', c: '#1d7f48', grp: 'lmhead' },
+    { id: 'qkv', name: 'QKV', c: 'var(--r-work)', grp: 'matvec' },
+    { id: 'attn', name: 'attention', c: 'var(--r-alt)', grp: 'attn' },
+    { id: 'oproj', name: 'O-proj', c: 'var(--r-work)', grp: 'matvec' },
+    { id: 'gateup', name: 'gate/up', c: 'var(--r-work)', grp: 'matvec' },
+    { id: 'down', name: 'down', c: 'var(--r-work)', grp: 'matvec' },
+    { id: 'lmhead', name: 'LM head', c: 'var(--good)', grp: 'lmhead' },
   ];
   const MAP1 = { qkv: 156, attn: 291, oproj: 153, gateup: 193, down: 210, lmhead: 97, sync: 6 };
   const MAP2 = { qkv: 115, attn: 164, oproj: 83, gateup: 145, down: 113, lmhead: 50, sync: 3 };
@@ -95,15 +95,15 @@
     bars: [
       { lane: 1, s: 2, e: 11, label: 'first kernel', ret: 'ok', tag: '1.185 ms' },
       { lane: 0, s: 13, e: 21, label: 'time phases', tag: 'breakdown' },
-      { lane: 1, s: 24, e: 45, label: 'optimize attention', c: '#7a5ae0', ret: 'ok' },
-      { lane: 2, s: 24, e: 40, label: 'mat-vec phases', c: '#e5682f', ret: 'ok' },
-      { lane: 3, s: 25, e: 48, label: 'cheaper barriers', c: '#2856d6', ret: 'ok' },
+      { lane: 1, s: 24, e: 45, label: 'optimize attention', c: 'var(--r-alt)', ret: 'ok' },
+      { lane: 2, s: 24, e: 40, label: 'mat-vec phases', c: 'var(--r-work)', ret: 'ok' },
+      { lane: 3, s: 25, e: 48, label: 'cheaper barriers', c: 'var(--accent)', ret: 'ok' },
       { lane: 4, s: 50, e: 56, label: 'glue', ret: 'ok', tag: 'one kernel' },
       { lane: 5, s: 57.5, e: 63, label: 'review', ret: 'ok', tag: 'pass' },
       { lane: 0, s: 66, e: 72, label: 're-map', tag: 'breakdown' },
-      { lane: 1, s: 75, e: 87, label: 'attention', c: '#7a5ae0', ret: 'park' },
-      { lane: 2, s: 75, e: 85, label: 'gate/up', c: '#e5682f', ret: 'ok' },
-      { lane: 3, s: 76, e: 100, label: 'TMA prefetch', c: '#2856d6' },
+      { lane: 1, s: 75, e: 87, label: 'attention', c: 'var(--r-alt)', ret: 'park' },
+      { lane: 2, s: 75, e: 85, label: 'gate/up', c: 'var(--r-work)', ret: 'ok' },
+      { lane: 3, s: 76, e: 100, label: 'TMA prefetch', c: 'var(--accent)' },
       { lane: 4, s: 88, e: 92, label: 'glue', ret: 'ok' },
       { lane: 5, s: 92.5, e: 96.5, label: 'review', ret: 'ok' },
     ],
@@ -262,7 +262,7 @@
       const zigNote = text(L + PW, BD.y + BD.h + 14, 'a stepped boundary means half the SMs start the next phase early', { class: 'axis-lab', 'text-anchor': 'end' });
       const curves = [];
       B.assign.forEach((a) => a.targets.forEach(([part, lane]) => {
-        const color = part === 'attn' ? '#7a5ae0' : part === 'sync' ? '#2856d6' : '#e5682f';
+        const color = part === 'attn' ? 'var(--r-alt)' : part === 'sync' ? 'var(--accent)' : 'var(--r-work)';
         curves.push({ a, part, lane, path: el('path', { class: 'assign', style: `--c:${color}` }) });
       }));
       bd = { B, empty, mono, monoRect, segs, syncs, lat, curves, zigNote };
@@ -642,7 +642,7 @@
     let inst = build(root, cfg, key, 0);
     if (!inst || !('ResizeObserver' in window)) return;
     let lastW = root.clientWidth;
-    new ResizeObserver(() => {
+    new ResizeObserver(() => requestAnimationFrame(() => {
       const w = root.clientWidth;
       if (w === lastW) return;
       lastW = w;
@@ -652,7 +652,7 @@
         inst.dispose();
         inst = build(root, cfg, key, i);
       } else inst.refit();
-    }).observe(root);
+    })).observe(root);
   }
 
   function init() {
