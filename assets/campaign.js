@@ -29,7 +29,7 @@
   ];
   const charts = all('.hc');
   const targets = all('#campaign button[aria-pressed]');
-  const dimensions = all('#changes .switch button');
+  const dimensions = all('#changes .engine-paths button');
   const orch = one('#orch');
   const slider = one('#progress');
   const toggle = one('#toggle');
@@ -149,6 +149,9 @@
     one('#finding').innerHTML = `<div><strong>${c.gain}</strong>${c.against}</div>
     <a href="/use-cases/${c.slug}/">Benchmark details ↗</a>
     ${i === 1 ? '<a href="https://github.com/uw-syfi/merlin">Engine code in Merlin ↗</a>' : ''}`;
+    all('[data-run]').forEach(panel => {
+      panel.hidden = Number(panel.dataset.run) !== i;
+    });
     if (!initial) {
       orch.dispatchEvent(new CustomEvent('campaignselect', { detail: i }));
       charts[i].querySelector('[aria-label="Replay animation"]').click();

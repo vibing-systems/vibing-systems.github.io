@@ -92,12 +92,77 @@
     </div>
   </div>
 </section>
+<section id="what">
+  <div class="wrap">
+    <h2 id="question">What specialization makes possible</h2>
+    <div class="specialization-pitch">
+      <p>Many of the tradeoffs in a general-purpose system disappear once you know exactly what it will run.</p>
+      <p>Coding agents make it practical to build a separate engine for each model, workload, and hardware target.</p>
+    </div>
+    <div class="engine-comparison" id="changes">
+      <figure>
+        <figcaption>One general-purpose engine</figcaption>
+        <div class="engine-paths">
+          <span>Flash-Next</span><span>Qwen3.8-27B</span><span>Qwen3-32B</span>
+          <strong class="shared">Shared serving stack</strong>
+          <span>16 × Trainium2</span><span>1 × Trainium2</span><span>H100</span>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>One engine per deployment</figcaption>
+        <div class="engine-paths" role="group" aria-label="Specialization examples">
+          <span>Flash-Next</span><span>Qwen3.8-27B</span><span>Qwen3-32B</span>
+          <button aria-controls="decision" aria-pressed="true"><small>Model</small>Dense + mask</button>
+          <button aria-controls="decision" aria-pressed="false"><small>Hardware</small>Masked writes</button>
+          <button aria-controls="decision" aria-pressed="false"><small>Workload</small>Draft from file</button>
+          <span>16 × Trainium2</span><span>1 × Trainium2</span><span>H100</span>
+        </div>
+      </figure>
+    </div>
+    <div id="decision" aria-live="polite">
+      <article>
+        <h3>Compute sparse attention densely</h3>
+        <div class="experiment-art" data-example="mask" aria-hidden="true"></div>
+        <p>Qwen3.8-Flash-Next attends to a sparse set of tokens. On 16 Trainium2 chips, the agents used dense matrix operations and masked out the rest. Together, two prefill changes cut time to first token by <strong>20%</strong>.</p>
+        <a href="/use-cases/qwen38-flash-next-trainium2/">See the attention experiment →</a>
+      </article>
+      <article aria-hidden="true">
+        <h3>Update 64 slots to change one</h3>
+        <div class="experiment-art" data-example="slots" aria-hidden="true"></div>
+        <p>On Trainium2, copying one request’s recurrent state by index took 57 ms per prefill layer group. A masked write across the whole batch preserved the other 63 states and took <strong>19 ms</strong>.</p>
+        <a href="/use-cases/qwen38-27b-trainium2/">See the state update benchmark →</a>
+      </article>
+      <article aria-hidden="true">
+        <h3>Use the original file as the draft</h3>
+        <div class="experiment-art" data-example="edit" aria-hidden="true"></div>
+        <p>Most code survives an edit unchanged. The engine verifies the old file in blocks and generates new tokens where the files differ. On CodeEditorBench it ran <strong>5.95×</strong> as fast as standard vLLM and <strong>2×</strong> as fast as vLLM with EAGLE-3.</p>
+        <a href="/use-cases/code-editing-predicted-outputs/">See the code editing benchmark →</a>
+      </article>
+    </div>
+  </div>
+</section>
 <section id="agents">
   <div id="how"></div>
   <div class="wrap">
-    <h2>How VibeSys works</h2>
+    <h2>An agent framework for building specialized systems</h2>
     <p class="section-intro">You set the performance goal and define what must stay correct.<br>VibeSys agents design, build, and compare alternatives.</p>
+  </div>
+  <div class="wrap run-flow">
     <div class="loop orch-loop" aria-label="How VibeSys builds a serving engine">
+      <div class="run-input run-side" data-run="0">
+        <h3>Your task</h3>
+        <div><span>Deployment</span><b>Qwen3.5-397B-A17B</b><br>4 × AMD MI300A</div>
+        <div><span>Workload</span><b>Multi-turn chat</b><br>1–192 sessions</div>
+        <div><span>Goal</span><b>Maximize goodput</b><br>p95 TTFT ≤ 10 s<br>p95 TPOT ≤ 250 ms</div>
+        <div><span>Correctness</span>Match ≥ 1,074 of 1,088 reference tokens and all 5 completions</div>
+      </div>
+      <div class="run-input run-side" data-run="1" hidden>
+        <h3>Your task</h3>
+        <div><span>Deployment</span><b>Qwen3.8-27B</b><br>1 × AWS Trainium2</div>
+        <div><span>Workload</span><b>64 concurrent requests</b><br>1k in · 1k out</div>
+        <div><span>Goal</span><b>Maximize throughput</b><br>Include prefill and decode</div>
+        <div><span>Correctness</span>Compare outputs and logprobs against Transformers on 12 prompts</div>
+      </div>
       <figure class="orch">
         <div class="orch-cmd"><code aria-hidden="true"><span class="p">&gt;</span> /vibesys:optimize <span id="orch-cmd-text"></span><i class="caret"></i></code></div>
         <div class="orch-scroll" role="region" aria-label="Agent timeline" tabindex="0">
@@ -114,46 +179,36 @@
         </div>
         <figcaption class="orch-caption" id="orch-caption"></figcaption>
       </figure>
+      <div class="run-output run-side" data-run="0">
+        <h3>Serving engine</h3>
+        <div><span>Implementation</span><b>Custom all-reduce<br>Fused MoE kernels</b></div>
+        <div class="run-score"><span>Goodput · tok/s</span>
+          <div>VibeSys <b>2,242</b></div><i aria-hidden="true"></i>
+          <div>Tuned SGLang <b>961</b></div><i aria-hidden="true" style="width: 43%"></i>
+        </div>
+        <div class="run-links">
+          <a href="https://github.com/vibesys-playground/qwen3.5-397b-mi300a-bespoke-vibesys-20260920">Engine source ↗</a>
+          <a href="/use-cases/moe-serving-mi300a/">Benchmark report →</a>
+        </div>
+      </div>
+      <div class="run-output run-side" data-run="1" hidden>
+        <h3>Serving engine</h3>
+        <div><span>Implementation</span><b>NKI decode kernels<br>Masked state updates</b></div>
+        <div class="run-score"><span>Throughput · tok/s</span>
+          <div>VibeSys <b>861</b></div><i aria-hidden="true"></i>
+          <div>First engine <b>195</b></div><i aria-hidden="true" style="width: 23%"></i>
+        </div>
+        <div class="run-links">
+          <a href="https://github.com/vibesys-playground/qwen3.8-trainium2-vibesys/tree/main/qwen3.8-27b">Engine source ↗</a>
+          <a href="/use-cases/qwen38-27b-trainium2/">Benchmark report →</a>
+        </div>
+      </div>
       <div class="case-dots" role="group" aria-label="Example targets"></div>
     </div>
     <div class="controls">
       <button id="toggle" type="button">Pause</button>
       <input type="range" id="progress" min="0" max="100" value="0" aria-label="Agent schedule">
       <button id="restart" type="button">Replay</button>
-    </div>
-  </div>
-</section>
-<section id="changes">
-  <div id="what"></div>
-  <div class="wrap">
-    <h2 id="question">What specialization makes possible</h2>
-    <p class="section-intro">Many of the tradeoffs in a general-purpose system disappear once you know exactly what it will run.</p>
-    <div class="engine-changes">
-      <div class="switch" role="group" aria-label="Specialization examples">
-        <button aria-controls="decision" aria-pressed="true"><small>Model</small>Compute sparse attention densely</button>
-        <button aria-controls="decision" aria-pressed="false"><small>Hardware</small>Update 64 slots to change one</button>
-        <button aria-controls="decision" aria-pressed="false"><small>Workload</small>Use the original file as the draft</button>
-      </div>
-      <div id="decision" aria-live="polite">
-        <article>
-          <h3>Qwen3.8-Flash-Next · 16 × Trainium2</h3>
-          <div class="experiment-art" data-example="mask" aria-hidden="true"></div>
-          <p>The model attends to a sparse set of tokens. The agents used dense matrix operations and masked out the unselected entries. Two rounds of prefill changes cut time to first token by <strong>20%</strong>.</p>
-          <a href="/use-cases/qwen38-flash-next-trainium2/">See the attention experiment →</a>
-        </article>
-        <article aria-hidden="true">
-          <h3>Qwen3.8-27B · 1 × Trainium2</h3>
-          <div class="experiment-art" data-example="slots" aria-hidden="true"></div>
-          <p>Copying one request’s recurrent state by index took 57 ms per prefill layer group. A masked write across the whole batch preserved the other 63 states and took <strong>19 ms</strong>.</p>
-          <a href="/use-cases/qwen38-27b-trainium2/">See the state update benchmark →</a>
-        </article>
-        <article aria-hidden="true">
-          <h3>Qwen3-32B · NVIDIA H100 · CodeEditorBench</h3>
-          <div class="experiment-art" data-example="edit" aria-hidden="true"></div>
-          <p>The engine checks a block of the old file in one pass. At a mismatch it generates a replacement token, then resumes verifying the file. It ran <strong>5.95×</strong> as fast as standard vLLM and <strong>2×</strong> as fast as vLLM with EAGLE-3.</p>
-          <a href="/use-cases/code-editing-predicted-outputs/">See the code editing benchmark →</a>
-        </article>
-      </div>
     </div>
   </div>
 </section>

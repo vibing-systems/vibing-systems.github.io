@@ -218,7 +218,6 @@
         const t = text(0, SYS.y + 19, name, { class: 'seg-lab' }, g);
         return { g, r, t, name };
       });
-      const speedT = text(0, SYS.y + 20, '', { class: 'sys-speed' }, sysG);
       const speedSub = text(0, SYS.y + 20, '', { class: 'sys-speed-sub' }, sysG);
       const sysCap = text(L, SYS.y + SYS.h + 15, 'time for one step →', { class: 'axis-lab' });
 
@@ -337,12 +336,9 @@
           x += px;
         });
         const end = built ? (mapped ? x : L + SYS.w) : L + SYS.w;
-        speedT.style.display = speedSub.style.display = built ? '' : 'none';
-        const speed = sum(widths[0]) / sum(w);
-        speedT.setAttribute('x', end + 12);
-        speedT.textContent = `${speed.toFixed(2)}×`;
-        speedSub.setAttribute('x', end + 12 + speedT.textContent.length * 8.4 + 6);
-        speedSub.textContent = t >= PROMOS[0] ? 'vs. first version' : 'first version';
+        speedSub.style.display = built ? '' : 'none';
+        speedSub.setAttribute('x', end + 12);
+        speedSub.textContent = 'illustrative timing';
         sysCap.style.display = built ? '' : 'none';
 
         // The command being typed.
